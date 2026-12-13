@@ -224,3 +224,12 @@ button.hg-mini {
     grid-template-columns: 1fr
   }
 }
+/* the back/quit row has no navigation arrow inside it */
+.hg-back:has(.hg-crumb) {
+  justify-content: space-between;
+  background: var(--sf);
+  border: 1px solid var(--ln);
+  border-radius: 999px;
+  padding: 3px 8px 3px 4px;
+  min-height: 46px
+}
