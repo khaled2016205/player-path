@@ -1,0 +1,662 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Ultimate 11 | التشكيلة المثالية</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg: #06070B;
+      --ink: #EAF0F8;
+      --mu: #8CA0B4;
+      --ac: #2FA8FF;
+      --gold: #E8C15A;
+      --rd: #FF5470;
+      --sf: #0F1319;
+      --ln: #232C3A
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent
+    }
+
+    html,
+    body {
+      margin: 0;
+      height: 100%
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden
+    }
+
+    /* ===== Splash ===== */
+    #splash {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(120% 90% at 50% 0%, #101B2E 0%, #06070B 62%),
+        linear-gradient(#000, #000);
+      overflow: hidden
+    }
+
+    #splash .curtain {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(60% 45% at 50% 30%, rgba(47, 168, 255, .14), transparent 70%),
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, .02) 0 14px, transparent 14px 34px)
+    }
+
+    #splash .rays {
+      position: absolute;
+      top: -20%;
+      left: 50%;
+      width: 130%;
+      height: 80%;
+      transform: translateX(-50%);
+      background:
+        conic-gradient(from 180deg at 50% 0%, transparent 0deg, rgba(232, 193, 90, .07) 12deg, transparent 24deg, rgba(47, 168, 255, .06) 40deg, transparent 55deg, rgba(232, 193, 90, .07) 70deg, transparent 90deg);
+      pointer-events: none
+    }
+
+    #playerSpot {
+      position: relative;
+      width: min(62vw, 300px);
+      height: min(62vw, 300px);
+      margin-top: 4vh
+    }
+
+    #playerSpot div {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: clamp(2.4rem, 10vw, 4rem);
+      font-weight: 700;
+      color: #fff;
+      background: radial-gradient(circle at 50% 35%, rgba(47, 168, 255, .25), rgba(6, 7, 11, .9) 70%);
+      box-shadow: 0 0 0 4px rgba(47, 168, 255, .35), 0 0 60px 12px rgba(47, 168, 255, .35), 0 0 140px 40px rgba(232, 193, 90, .12);
+      animation: float 4s ease-in-out infinite
+    }
+
+    @keyframes float {
+
+      0%,
+      100% {
+        transform: translateY(0)
+      }
+
+      50% {
+        transform: translateY(-10px)
+      }
+    }
+
+    #logo {
+      margin-top: 3vh;
+      text-align: center;
+      animation: fadeUp .8s ease both .2s
+    }
+
+    #logo .big {
+      font-size: clamp(2rem, 9vw, 3.4rem);
+      font-weight: 700;
+      letter-spacing: .5px
+    }
+
+    #logo .big b {
+      color: var(--ac);
+      text-shadow: 0 0 24px rgba(47, 168, 255, .55)
+    }
+
+    #logo .sub {
+      color: var(--mu);
+      font-size: .95rem;
+      margin-top: -4px
+    }
+
+    #bar {
+      width: min(64vw, 320px);
+      height: 8px;
+      border-radius: 99px;
+      background: #131A26;
+      margin-top: 4vh;
+      overflow: hidden;
+      box-shadow: inset 0 0 0 1px var(--ln)
+    }
+
+    #bar i {
+      display: block;
+      height: 100%;
+      width: 0;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--ac), #7FD4FF);
+      box-shadow: 0 0 14px rgba(47, 168, 255, .7);
+      transition: width .25s
+    }
+
+    #tip {
+      margin-top: 1.2vh;
+      color: var(--mu);
+      font-size: .8rem;
+      text-align: center;
+      padding: 0 24px
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px)
+      }
+
+      to {
+        opacity: 1;
+        transform: none
+      }
+    }
+
+    /* ===== App ===== */
+    #app {
+      position: fixed;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      padding: 12px max(12px, env(safe-area-inset-left)) 0;
+      max-width: 640px;
+      margin: 0 auto
+    }
+
+    #app.on {
+      display: flex
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 2px 10px
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.15rem
+    }
+
+    header h1 b {
+      color: var(--ac)
+    }
+
+    .hud {
+      display: flex;
+      gap: 8px
+    }
+
+    .pill {
+      background: var(--sf);
+      border: 1px solid var(--ln);
+      border-radius: 99px;
+      padding: 4px 12px;
+      font-size: .82rem;
+      color: var(--mu)
+    }
+
+    .pill b {
+      color: var(--gold)
+    }
+
+    #pitch {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      background:
+        linear-gradient(180deg, #0B3A22 0%, #0A4A2B 55%, #0B3A22 100%);
+      box-shadow: inset 0 0 0 1px #1E5A3A, inset 0 0 60px rgba(0, 0, 0, .45)
+    }
+
+    #pitch::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        repeating-linear-gradient(180deg, rgba(255, 255, 255, .03) 0 46px, transparent 46px 92px)
+    }
+
+    #pitch::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 34%;
+      aspect-ratio: 1;
+      border: 2px solid rgba(255, 255, 255, .22);
+      border-radius: 50%;
+      transform: translate(-50%, -50%)
+    }
+
+    .rows {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 10px 6px
+    }
+
+    .row {
+      display: flex;
+      justify-content: center;
+      gap: 6px
+    }
+
+    .slot {
+      width: clamp(52px, 14.5vw, 68px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer
+    }
+
+    .slot .ph {
+      width: 100%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, .08);
+      border: 2px dashed rgba(255, 255, 255, .3);
+      display: grid;
+      place-items: center;
+      font-size: 1.1rem;
+      color: rgba(255, 255, 255, .55);
+      transition: .2s
+    }
+
+    .slot.filled .ph {
+      border-style: solid;
+      border-color: var(--gold);
+      background: rgba(232, 193, 90, .12);
+      color: #fff;
+      box-shadow: 0 0 14px rgba(232, 193, 90, .35)
+    }
+
+    .slot .nm {
+      font-size: .52rem;
+      color: rgba(255, 255, 255, .85);
+      white-space: nowrap;
+      overflow: hidden;
+      max-width: 100%;
+      text-shadow: 0 1px 2px #000
+    }
+
+    .slot .rl {
+      font-size: .55rem;
+      color: var(--gold);
+      font-weight: 700;
+      letter-spacing: .5px
+    }
+
+    #bench {
+      padding: 8px 0 0;
+      max-height: 24vh
+    }
+
+    #bench h3 {
+      margin: 2px 2px 6px;
+      font-size: .8rem;
+      color: var(--mu);
+      display: flex;
+      justify-content: space-between
+    }
+
+    #bench h3 b {
+      color: var(--gold)
+    }
+
+    .cards {
+      max-height: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      overflow-y: auto;
+      padding: 2px;
+      scrollbar-width: thin
+    }
+
+    .card {
+      background: linear-gradient(160deg, #141B28, #0D111A);
+      border: 1px solid var(--ln);
+      border-radius: 14px;
+      padding: 10px;
+      cursor: pointer;
+      transition: .15s;
+      text-align: center
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: var(--ac)
+    }
+
+    .card.pick {
+      border-color: var(--gold);
+      box-shadow: 0 0 14px rgba(232, 193, 90, .25)
+    }
+
+    .card .nm {
+      font-weight: 700;
+      font-size: .82rem
+    }
+
+    .card .mt {
+      color: var(--mu);
+      font-size: .68rem
+    }
+
+    .card .pr {
+      color: var(--gold);
+      font-weight: 700;
+      font-size: .78rem;
+      margin-top: 2px
+    }
+
+    #actions {
+      display: flex;
+      gap: 8px;
+      padding: 8px 0 max(8px, env(safe-area-inset-bottom))
+    }
+
+    button {
+      font-family: inherit;
+      font-size: .9rem;
+      font-weight: 700;
+      border: 0;
+      border-radius: 14px;
+      padding: 12px;
+      cursor: pointer;
+      flex: 1
+    }
+
+    #submit {
+      background: linear-gradient(90deg, var(--ac), #7FD4FF);
+      color: #04121F;
+      box-shadow: 0 6px 18px rgba(47, 168, 255, .35)
+    }
+
+    #submit:disabled {
+      opacity: .35;
+      box-shadow: none;
+      cursor: not-allowed
+    }
+
+    #clear {
+      background: var(--sf);
+      color: var(--mu);
+      border: 1px solid var(--ln);
+      flex: 0 0 auto;
+      padding: 12px 18px
+    }
+
+    /* ===== Modal ===== */
+    #modal {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: none;
+      place-items: center;
+      background: rgba(3, 5, 9, .85);
+      backdrop-filter: blur(6px);
+      padding: 20px
+    }
+
+    #modal.on {
+      display: grid
+    }
+
+    .mbox {
+      width: min(92vw, 420px);
+      background: linear-gradient(170deg, #121A29, #0B0F17);
+      border: 1px solid var(--ln);
+      border-radius: 22px;
+      padding: 22px;
+      text-align: center;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, .7)
+    }
+
+    .mbox .grade {
+      font-size: 3.2rem;
+      font-weight: 700;
+      line-height: 1;
+      margin: 6px 0
+    }
+
+    .mbox .grade.gold {
+      color: var(--gold);
+      text-shadow: 0 0 30px rgba(232, 193, 90, .5)
+    }
+
+    .mbox .grade.blue {
+      color: var(--ac);
+      text-shadow: 0 0 30px rgba(47, 168, 255, .5)
+    }
+
+    .mbox .grade.bad {
+      color: var(--rd)
+    }
+
+    .mbox p {
+      color: var(--mu);
+      font-size: .88rem;
+      margin: 8px 0 16px
+    }
+
+    .mbox button {
+      width: 100%
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="splash">
+    <div class="curtain"></div>
+    <div class="rays"></div>
+    <div id="playerSpot"><div id="spotBall">⚽</div></div>
+    <div id="logo">
+      <div class="big">ULTIMATE <b>11</b></div>
+      <div class="sub">ابنِ التشكيلة المثالية قبل ما ينتهي رصيدك</div>
+    </div>
+    <div id="bar"><i></i></div>
+    <div id="tip">جاري تحميل نجوم كرة القدم…</div>
+  </div>
+
+  <div id="app">
+    <header>
+      <h1>ULTIMATE <b>11</b></h1>
+      <div class="hud">
+        <a class="pill" href="index.html" style="text-decoration:none;color:inherit;display:inline-flex;align-items:center;min-height:32px">🏠 الرئيسية</a>
+        <div class="pill">الرصيد <b id="cash">100</b></div>
+        <div class="pill">اخترت <b id="cnt">0/11</b></div>
+      </div>
+    </header>
+    <div id="pitch">
+      <div class="rows" id="rows"></div>
+    </div>
+    <div id="bench">
+      <h3><span>السوق — اختر لاعبًا لتعبئة خانة فارغة</span><span id="avg"></span></h3>
+      <div class="cards" id="cards"></div>
+    </div>
+    <div id="actions">
+      <button id="clear">تفريغ</button>
+      <button id="submit" disabled>إعلان التشكيلة ⚽</button>
+    </div>
+  </div>
+
+  <div id="modal">
+    <div class="mbox">
+      <div class="grade" id="grade"></div>
+      <h2 id="mtitle"></h2>
+      <p id="mdesc"></p>
+      <button id="again">سوق جديد 🔁</button>
+    </div>
+  </div>
+
+  <script src="_tm/tm_data.js"></script>
+  <script src="data.js"></script>
+  <script>
+    const START_CASH = 150, FORM = [['GK', 1], ['DEF', 4], ['MID', 4], ['FWD', 2]];
+    const roleAr = { GK: 'حراسة', DEF: 'دفاع', MID: 'وسط', FWD: 'هجوم' };
+    let MP = [], cash = START_CASH, squad = [], sel = null;
+    let priceOf = p => priceOfBase(p);
+
+    function roleOf(h) { h = h || ''; if (h.includes('حارس')) return 'GK'; if (h.includes('دفاع')) return 'DEF'; if (h.includes('وسط')) return 'MID'; return 'FWD' }
+    function priceOfBase(p) { const n = (p.c || []).length; const big = ['ريال مدريد', 'برشلونة', 'مانشستر يونايتد', 'ليفربول', 'بايرن ميونخ', 'تشيلسي', 'يوفنتوس', 'باريس سان جيرمان', 'إنتر ميلان', 'ميلان', 'أرسنال', 'مانشستر سيتي'].filter(x => (p.c || []).some(c => c.includes(x))).length; return Math.max(4, Math.min(18, 3 + n * 0.7 + big * 1.5) | 0) }
+    function rnd(a, b) { return Math.random() * (b - a) + a | 0 }
+
+    /* ---- splash ---- */
+    const tips = ['اختر 11 لاعبًا ضمن ميزانية 150 مليون', 'اللاعبون الكبار يكلّون أكثر — وازن تشكيلتك!', 'كل لاعب له سعر حسب مسيرته', 'هل تستطيع بناء فريق مثالي بـ150 فقط؟'];
+    let pct = 0; const bar = document.querySelector('#bar i'), tip = document.getElementById('tip');
+    const tick = setInterval(() => {
+      pct = Math.min(100, pct + rnd(6, 18)); bar.style.width = pct + '%';
+      tip.textContent = tips[Math.min(tips.length - 1, pct / 30 | 0)];
+      if (pct >= 100) { clearInterval(tick); setTimeout(start, 400) }
+    }, 220);
+    let ni = 0;
+    setInterval(() => {
+      const names = ['MESSI', 'RONALDO', 'MBAPPÉ', 'HAALAND', 'ZIDANE', 'RONALDINHO'];
+      document.getElementById('spotBall').textContent = names[ni++ % names.length];
+    }, 1800);
+
+    /* ---- setup market ---- */
+    function start() {
+      // rich Transfermarkt data first, legacy Wikidata data as fallback
+      const rich = (window.U11 || []).filter(p => p.n && p.n[0] && p.c && p.c.length >= 2);
+      if (rich.length >= 100) {
+        // adapt rich records to the same shape used by the game (n[1] = display name)
+        MP = rich.map(p => ({ ...p, n: [p.n[0], p.n[0]], mv: p.mv, hm: p.hm, img: p.img }));
+        priceOf = p => p.price || 8;
+      } else {
+        MP = (window.P || []).filter(p => p.n && p.n[1]);
+      }
+      if (MP.length < 40) { document.getElementById('tip').textContent = 'تعذر تحميل اللاعبين'; return }
+      // random market of 30 with fixed roles quota
+      const by = { GK: [], DEF: [], MID: [], FWD: [] };
+      MP.forEach(p => { const r = roleOf(p.h); if (by[r]) by[r].push(p) });
+      MP = []; FORM.forEach(([r, c]) => { const arr = by[r].slice(); for (let i = 0; i < c * 5 && arr.length; i++) { MP.push(arr.splice(rnd(0, arr.length), 1)[0]) } });
+      document.getElementById('splash').style.display = 'none';
+      document.getElementById('app').classList.add('on');
+      buildPitch(); render();
+    }
+    function buildPitch() {
+      const rows = document.getElementById('rows'); rows.innerHTML = '';
+      FORM.forEach(([r, c]) => {
+        const row = document.createElement('div'); row.className = 'row';
+        for (let i = 0; i < c; i++) {
+          const s = document.createElement('div'); s.className = 'slot'; s.dataset.role = r;
+          s.innerHTML = '<div class="ph"><span style="font-size:1.3rem">' + (r === 'GK' ? '🧤' : r === 'DEF' ? '🛡️' : r === 'MID' ? '🎯' : '⚡') + '</span></div><div class="rl">' + roleAr[r] + '</div><div class="nm">&nbsp;</div>';
+          row.appendChild(s)
+        } rows.appendChild(row)
+      })
+    }
+    function render() {
+      const cnt = squad.filter(Boolean).length;
+      cash = START_CASH - squad.filter(Boolean).reduce((s, p) => s + priceOf(p), 0);
+      document.getElementById('cash').textContent = cash;
+      document.getElementById('cnt').textContent = cnt + '/11';
+      document.getElementById('submit').disabled = cnt !== 11;
+      document.getElementById('avg').textContent = 'متوسط السعر ' + (cnt ? (START_CASH - cash) / cnt : 0).toFixed(1) + 'M';
+      // slots
+      document.querySelectorAll('.slot').forEach((s, i) => {
+        const p = squad[i];
+        s.classList.toggle('filled', !!p);
+        const phEl = s.querySelector('.ph');
+        if (p && p.img) {
+          phEl.innerHTML = '<img src="' + p.img + '" alt="" loading="lazy" onerror="this.remove()">';
+          phEl.style.cssText = 'border-style:solid;border-color:var(--gold);background:#0b0f17;overflow:hidden';
+          phEl.firstElementChild && (phEl.firstElementChild.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:50%');
+        } else {
+          phEl.innerHTML = '<span style="font-size:1.3rem">' + (s.dataset.role === 'GK' ? '🧤' : s.dataset.role === 'DEF' ? '🛡️' : s.dataset.role === 'MID' ? '🎯' : '⚡') + '</span>';
+          phEl.style.cssText = '';
+        }
+        s.querySelector('.nm').textContent = p ? (p.n[1] || '') : '\u00A0';
+        s.onclick = () => { if (p) { squad.splice(i, 1); render() } }
+      });
+      // market: show unselected affordable first
+      const selIds = new Set(squad.filter(Boolean).map(p => p.n[1]));
+      // smart market: mix of stars you can dream about + cheap options you can afford
+      const remain = 11 - cnt;
+      const cheapNeeded = Math.max(0, remain - Math.floor(cash / 6));
+      const avail = MP.filter(p => !selIds.has(p.n[1]));
+      // guarantee completion: cheapest available per role must always be visible
+      const budgetPer = cash / Math.max(1, remain);
+      const cheapest = avail.slice().sort((a, b) => priceOf(a) - priceOf(b)).slice(0, 12);
+      const cheap = cheapest.filter(p => priceOf(p) <= budgetPer).concat(avail.filter(p => priceOf(p) <= budgetPer && !cheapest.slice(0, 6).includes(p))).slice(0, 14);
+      const rest = avail.filter(p => !cheap.includes(p) && priceOf(p) <= cash);
+      const stars = rest.sort((a, b) => priceOf(b) - priceOf(a)).slice(0, Math.max(8, 35 - cheap.length));
+      // interleave: 2 stars then 1 cheap, so affordable options are always visible without scrolling
+      const m = [];
+      const sCopy = stars.slice(), cCopy = cheap.slice();
+      while (sCopy.length || cCopy.length) {
+        m.push(...sCopy.splice(0, 2));
+        m.push(...cCopy.splice(0, 1));
+      }
+      const cs = document.getElementById('cards'); cs.innerHTML = '';
+      m.forEach(p => {
+        const pr = priceOf(p); const c = document.createElement('div');
+        c.className = 'card' + (cash < pr ? ' off' : '');
+        c.innerHTML = '<div class="nm">' + p.n[0] + '</div><div class="mt">' + p.h + '</div><div class="pr">' + pr + 'M</div>';
+        c.onclick = () => pick(p, c); cs.appendChild(c)
+      });
+    }
+    function pick(p) {
+      if (squad.filter(Boolean).length >= 11 || cash < priceOf(p)) return;
+      // ONLY place in an empty slot with a MATCHING role — no wrong-position fills
+      const r = roleOf(p.h);
+      const slots = Array.from(document.querySelectorAll('.slot'));
+      const idx = slots.findIndex((s, i) => !squad[i] && s.dataset.role === r);
+      if (idx < 0) return;
+      squad[idx] = p;
+      sel = null; render();
+    }
+    document.getElementById('clear').onclick = () => { squad = []; render() };
+    document.getElementById('again').onclick = () => { document.getElementById('modal').classList.remove('on'); squad = []; start() };
+
+    /* ---- judge ---- */
+    document.getElementById('submit').onclick = () => {
+      const sq = squad.filter(Boolean);
+      const defs = sq.filter(p => roleOf(p.h) === 'DEF').length;
+      const gks = sq.filter(p => roleOf(p.h) === 'GK').length;
+      const stars = sq.filter(p => priceOf(p) >= 16).length;
+      const used = START_CASH - cash;
+      let score = 100, g = 'gold', t = 'تشكيلة أسطورية! 🏆', d = '';
+      if (gks !== 1) { score -= 15; d += 'حراسة واحدة فقط بالتأكيد. ' }
+      if (defs < 4) { score -= 10; d += 'دفاعك هشّ قليلًا. ' }
+      if (used < 85) { score -= 10; d += 'لم تستغل رصيدك كاملًا. ' }
+      if (stars >= 4) { score += 5; d += 'نخبة ثقيلة في صفوفك. ' }
+      score = Math.max(35, Math.min(100, score));
+      if (score < 70) { g = 'bad'; t = 'التشكيلة تحتاج تعديلًا' } else if (score < 90) { g = 'blue'; t = 'تشكيلة قوية! 💪' }
+      const gr = document.getElementById('grade'); gr.textContent = score; gr.className = 'grade ' + g;
+      document.getElementById('mtitle').textContent = t;
+      document.getElementById('mdesc').textContent = (d || 'توازن ممتاز بين النجوم والقيمة.') + ' صرفت ' + used + 'M من ' + START_CASH + 'M.';
+      document.getElementById('modal').classList.add('on');
+    };
+  </script>
+</body>
+
+</html>

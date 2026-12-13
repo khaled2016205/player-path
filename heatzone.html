@@ -1,0 +1,1046 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>خريطة الحرارة · The Heat Zone</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700;800&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg: #060b10;
+      --bg2: #0a1720;
+      --sf: #0f1a22;
+      --sf2: #14262f;
+      --ink: #e8f5f1;
+      --mu: #7ea39a;
+      --ln: rgba(120, 220, 190, .16);
+      --em: #12d6a0;
+      /* زمردي */
+      --em2: #0aa87c;
+      --am: #ffb020;
+      /* كهرماني */
+      --ro: #ff5d73;
+      --bl: #4c8dff;
+      --hex-w: 78px;
+      --hex-h: 90px;
+      color-scheme: dark;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent
+    }
+
+    html,
+    body {
+      margin: 0;
+      min-height: 100%
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* نمط عش النحل في الخلفية (تصميم مختلف عن الأصل) */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      opacity: .5;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(70vw 60vw at 50% -10%, rgba(18, 214, 160, .14), transparent 65%),
+        radial-gradient(60vw 60vw at 100% 100%, rgba(255, 176, 32, .08), transparent 60%);
+    }
+
+    button {
+      font: inherit
+    }
+
+    /* ===== الهيدر ===== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      background: rgba(6, 11, 16, .82);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--ln);
+    }
+
+    .topbar .back {
+      border: 1px solid var(--ln);
+      background: var(--sf2);
+      color: var(--ink);
+      border-radius: 99px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 38px;
+      transition: .15s;
+      white-space: nowrap;
+    }
+
+    .topbar .back:hover {
+      border-color: var(--em)
+    }
+
+    .topbar .brand {
+      flex: 1;
+      min-width: 0;
+      text-align: center
+    }
+
+    .topbar .brand h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: .2px;
+      background: linear-gradient(100deg, #fff, var(--em));
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .topbar .brand small {
+      display: block;
+      font-size: 10.5px;
+      color: var(--mu);
+      font-weight: 600
+    }
+
+    .topbar .actions {
+      display: flex;
+      gap: 6px;
+      align-items: center
+    }
+
+    .lang-btn {
+      border: 1px solid var(--ln);
+      background: var(--sf2);
+      color: var(--ink);
+      border-radius: 99px;
+      padding: 7px 12px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      min-height: 38px;
+      transition: .15s;
+      white-space: nowrap;
+    }
+
+    .lang-btn:hover {
+      border-color: var(--em);
+      color: var(--em)
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid var(--ln);
+      background: var(--sf2);
+      color: var(--ink);
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: .15s;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--em);
+      color: var(--em)
+    }
+
+    .banner {
+      text-align: center;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 12px;
+      color: #04231b;
+      background: linear-gradient(90deg, var(--em), #5ef7c6);
+    }
+
+    /* ===== الأوضاع ===== */
+    .modebar {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      padding: 12px 12px 0
+    }
+
+    .modebar button {
+      border: 1.5px solid var(--ln);
+      background: rgba(255, 255, 255, .03);
+      color: var(--mu);
+      border-radius: 99px;
+      padding: 8px 18px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: .15s;
+      min-height: 40px;
+    }
+
+    .modebar button.on {
+      background: var(--em);
+      color: #04231b;
+      border-color: var(--em);
+      box-shadow: 0 6px 18px rgba(18, 214, 160, .3)
+    }
+
+    .modebar button:hover:not(.on) {
+      border-color: var(--em);
+      color: var(--em)
+    }
+
+    /* ===== الإحصائيات ===== */
+    .stats {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      justify-content: center;
+      padding: 12px 12px 4px;
+    }
+
+    .stat {
+      background: var(--sf);
+      border: 1px solid var(--ln);
+      border-radius: 12px;
+      padding: 6px 11px;
+      min-width: 74px;
+      text-align: center;
+      white-space: nowrap;
+      flex: none;
+    }
+
+    .stat span {
+      display: block;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--mu);
+      letter-spacing: .3px;
+      white-space: nowrap;
+    }
+
+    .stat b {
+      display: block;
+      font-size: 18px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* nested spans inside the value must stay inline (e.g. 0/30) */
+    .stat b span {
+      display: inline;
+      font-size: inherit;
+      font-weight: inherit;
+      color: inherit;
+      letter-spacing: 0;
+    }
+
+    .stat span {
+      display: block;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--mu);
+      letter-spacing: .3px
+    }
+
+    .stat b {
+      display: block;
+      font-size: 18px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums
+    }
+
+    /* شريط اللاعبين */
+    .duo-bar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 12px 0;
+    }
+
+    .duo-card {
+      flex: 1;
+      max-width: 200px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-radius: 14px;
+      padding: 10px 14px;
+      border: 1.5px solid var(--ln);
+      background: var(--sf);
+      transition: .2s;
+    }
+
+    .duo-card.p1 {
+      border-color: rgba(76, 141, 255, .4)
+    }
+
+    .duo-card.p2 {
+      border-color: rgba(255, 93, 115, .4)
+    }
+
+    .duo-card.active {
+      box-shadow: 0 0 0 3px rgba(18, 214, 160, .18)
+    }
+
+    .duo-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      flex: none
+    }
+
+    .duo-card.p1 .duo-dot {
+      background: var(--bl)
+    }
+
+    .duo-card.p2 .duo-dot {
+      background: var(--ro)
+    }
+
+    .duo-card .lbl {
+      font-size: 11px;
+      color: var(--mu);
+      font-weight: 700;
+      display: block
+    }
+
+    .duo-card b {
+      font-size: 20px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums
+    }
+
+    .hz-turn {
+      text-align: center;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 8px;
+    }
+
+    .hz-turn.p1 {
+      color: var(--bl)
+    }
+
+    .hz-turn.p2 {
+      color: var(--ro)
+    }
+
+    /* ===== اللوحة ===== */
+    .board-area {
+      display: flex;
+      justify-content: center;
+      padding: 10px 0 4px;
+      position: relative;
+    }
+
+    .board-area::before {
+      content: "";
+      position: absolute;
+      inset: 5% 15%;
+      z-index: -1;
+      background: radial-gradient(ellipse at center, rgba(18, 214, 160, .16), transparent 70%);
+      filter: blur(30px);
+      pointer-events: none;
+    }
+
+    .board-wrap {
+      overflow-x: auto;
+      padding: 14px 10px 8px;
+      padding-left: calc(10px + var(--hex-w)/2);
+      padding-right: calc(10px + var(--hex-w)/2);
+      display: inline-block;
+    }
+
+    #board {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 0 auto;
+      direction: ltr;
+    }
+
+    .hz-row {
+      display: flex;
+      justify-content: center;
+      line-height: 0
+    }
+
+    .hz-row+.hz-row {
+      margin-top: calc(var(--hex-h) * -.225)
+    }
+
+    .hz-cell {
+      position: relative;
+      width: var(--hex-w);
+      height: var(--hex-h);
+      flex: none
+    }
+
+    .hz-btn {
+      position: absolute;
+      inset: 0;
+      background: transparent;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+      clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+      transition: transform .16s ease, filter .16s ease;
+    }
+
+    .hz-btn:disabled {
+      cursor: default
+    }
+
+    .hz-btn:not(:disabled):hover {
+      transform: scale(1.06);
+      filter: brightness(1.1);
+      z-index: 2
+    }
+
+    .hz-inner {
+      position: absolute;
+      inset: 0;
+      pointer-events: none
+    }
+
+    .hz-hex-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%
+    }
+
+    .hz-hex-svg polygon {
+      fill: #dfefe9;
+      stroke: rgba(4, 35, 27, .25);
+      stroke-width: 1.5;
+      transition: fill .25s ease, stroke .25s
+    }
+
+    /* ألوان الحرارة */
+    .hz-heat-1 polygon {
+      fill: #ffe08a
+    }
+
+    .hz-heat-2 polygon {
+      fill: #ffb020
+    }
+
+    .hz-heat-3 polygon {
+      fill: #ff7a3d
+    }
+
+    .hz-heat-4 polygon {
+      fill: #ff5d73
+    }
+
+    .hz-heat-5 polygon {
+      fill: #b0265e
+    }
+
+    /* ألوان ملكية اللاعبين */
+    .hz-owner-1 .hz-hex-svg polygon {
+      stroke: var(--bl);
+      stroke-width: 2.5
+    }
+
+    .hz-owner-2 .hz-hex-svg polygon {
+      stroke: var(--ro);
+      stroke-width: 2.5
+    }
+
+    .hz-label {
+      position: absolute;
+      inset: 14% 12%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 2px;
+    }
+
+    .hz-icon {
+      position: absolute;
+      width: 62%;
+      max-height: 64%;
+      object-fit: contain;
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .18))
+    }
+
+    .hz-cat {
+      font-size: 8px;
+      font-weight: 800;
+      text-transform: uppercase;
+      line-height: 1.15;
+      color: #0a2a22;
+      overflow-wrap: break-word;
+      max-width: 100%
+    }
+
+    .hz-player {
+      font-size: 8.5px;
+      font-weight: 800;
+      line-height: 1.1;
+      color: #fff;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, .5)
+    }
+
+    .hz-heat {
+      font-size: 10px;
+      font-weight: 800;
+      color: #fff;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, .5)
+    }
+
+    .hz-cell.hz-flip .hz-inner {
+      animation: hzflip .5s ease
+    }
+
+    .hz-cell.hz-reheat .hz-btn {
+      animation: hzpulse .5s ease
+    }
+
+    @keyframes hzflip {
+      0% {
+        transform: rotateY(0)
+      }
+
+      50% {
+        transform: rotateY(90deg)
+      }
+
+      100% {
+        transform: rotateY(0)
+      }
+    }
+
+    @keyframes hzpulse {
+      0% {
+        transform: scale(1)
+      }
+
+      40% {
+        transform: scale(1.15)
+      }
+
+      100% {
+        transform: scale(1)
+      }
+    }
+
+    /* خلية SCORE المركزية */
+    .hz-score {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+      z-index: 4;
+      pointer-events: none;
+      text-align: center;
+      width: var(--hex-w);
+      height: var(--hex-h);
+    }
+
+    .hz-sc-lbl {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: var(--em)
+    }
+
+    .hz-sc-val {
+      font-size: 22px;
+      font-weight: 800;
+      color: #fff;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, .5)
+    }
+
+    /* ===== التلميح تحت اللعبة ===== */
+    .hint {
+      max-width: 560px;
+      margin: 6px auto 0;
+      padding: 12px 16px;
+      background: rgba(18, 214, 160, .07);
+      border: 1px solid rgba(18, 214, 160, .25);
+      border-radius: 14px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .hint .hi {
+      flex: none;
+      font-size: 16px;
+      line-height: 1.2
+    }
+
+    .hint .ht {
+      flex: 1;
+      min-width: 0
+    }
+
+    .hint .ht b {
+      display: block;
+      font-size: 12px;
+      color: var(--em);
+      font-weight: 800;
+      margin-bottom: 2px
+    }
+
+    .hint .ht p {
+      margin: 0;
+      font-size: 13px;
+      color: #cfe8e0;
+      line-height: 1.6
+    }
+
+    .reset-row {
+      display: flex;
+      justify-content: center;
+      padding: 14px 12px 34px
+    }
+
+    .reset-btn {
+      border: 1px solid var(--ln);
+      background: var(--sf2);
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 10px 20px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 44px;
+      transition: .15s;
+    }
+
+    .reset-btn:hover {
+      border-color: var(--em);
+      color: var(--em)
+    }
+
+    /* ===== النوافذ ===== */
+    .hz-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 10, 14, .78);
+      backdrop-filter: blur(3px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+      animation: hzfade .2s ease;
+    }
+
+    .hidden {
+      display: none !important
+    }
+
+    @keyframes hzfade {
+      from {
+        opacity: 0
+      }
+    }
+
+    .hz-modal {
+      background: #0c1a22;
+      border: 1px solid var(--ln);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 440px;
+      max-height: 86vh;
+      overflow-y: auto;
+      padding: 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, .6);
+    }
+
+    .hz-modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 12px
+    }
+
+    .hz-modal-title {
+      font-size: 19px;
+      font-weight: 800
+    }
+
+    .hz-cat-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--mu)
+    }
+
+    .hz-cat-name {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--em)
+    }
+
+    .hz-close {
+      flex: none;
+      background: transparent;
+      border: 1px solid var(--ln);
+      color: #fff;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .hz-close:hover {
+      background: rgba(255, 255, 255, .06)
+    }
+
+    .hz-search {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--ln);
+      background: #07131a;
+      color: #fff;
+      font-size: 16px;
+      outline: none;
+      font-family: inherit;
+      min-height: 48px;
+      transition: .2s;
+    }
+
+    .hz-search:focus {
+      border-color: var(--em);
+      box-shadow: 0 0 0 4px rgba(18, 214, 160, .15)
+    }
+
+    .hz-results {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px
+    }
+
+    .hz-result {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--sf2);
+      border: 1px solid var(--ln);
+      border-radius: 11px;
+      padding: 10px 12px;
+      cursor: pointer;
+      color: #fff;
+      font-size: 14px;
+      text-align: start;
+      width: 100%;
+      transition: .12s;
+    }
+
+    .hz-result:hover {
+      background: #1b3340;
+      border-color: var(--em)
+    }
+
+    .hz-result .hz-meta {
+      font-size: 11px;
+      color: var(--mu);
+      flex: none
+    }
+
+    .hz-empty {
+      color: var(--mu);
+      font-size: 13px;
+      text-align: center;
+      padding: 14px 0
+    }
+
+    .hz-modal-hint {
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--mu);
+      text-align: center;
+      line-height: 1.7
+    }
+
+    .hz-help h3 {
+      color: var(--em);
+      margin: 14px 0 4px;
+      font-size: 15px
+    }
+
+    .hz-help p {
+      margin: 0;
+      font-size: 13.5px;
+      color: #cfe8e0;
+      line-height: 1.7
+    }
+
+    .hz-win {
+      text-align: center
+    }
+
+    .hz-win .emo {
+      font-size: 52px
+    }
+
+    .hz-win h2 {
+      font-size: 26px;
+      font-weight: 800;
+      margin: 6px 0 14px
+    }
+
+    .hz-win .rows {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 16px;
+      color: #cfe8e0;
+      font-size: 14.5px
+    }
+
+    .hz-win .rows b {
+      color: var(--am)
+    }
+
+    .hz-primary {
+      background: linear-gradient(135deg, var(--em), var(--em2));
+      border: 0;
+      color: #04231b;
+      font-weight: 800;
+      font-size: 15px;
+      padding: 12px 28px;
+      border-radius: 12px;
+      cursor: pointer;
+      min-height: 48px;
+      transition: .15s;
+    }
+
+    .hz-primary:hover {
+      filter: brightness(1.08)
+    }
+
+    /* توست */
+    .hz-toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #07131a;
+      border: 1.5px solid var(--ln);
+      color: #fff;
+      padding: 11px 20px;
+      border-radius: 99px;
+      font-size: 13.5px;
+      font-weight: 700;
+      z-index: 60;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, .55);
+      animation: toastIn .22s ease;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hz-toast.good {
+      border-color: var(--em)
+    }
+
+    .hz-toast.bad {
+      border-color: var(--ro)
+    }
+
+    @keyframes toastIn {
+      from {
+        opacity: 0;
+        transform: translate(-50%, 10px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translate(-50%, 0)
+      }
+    }
+
+    @media(max-width:640px) {
+      :root {
+        --hex-w: 56px;
+        --hex-h: 65px
+      }
+
+      .hz-cat {
+        font-size: 7px
+      }
+
+      .hz-player {
+        font-size: 6.8px
+      }
+
+      .hz-heat {
+        font-size: 8.5px
+      }
+
+      .hz-sc-val {
+        font-size: 17px
+      }
+
+      .topbar .brand h1 {
+        font-size: 15px
+      }
+
+      .stat {
+        min-width: 62px;
+        padding: 5px 8px
+      }
+
+      .stat b {
+        font-size: 15px
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header class="topbar">
+    <button class="back" id="btnBack" type="button">→ الألعاب</button>
+    <div class="brand">
+      <h1 id="hTitle">خريطة الحرارة</h1>
+      <small id="hSub">اختر خلية · اكتب لاعبًا · أشعل السلسلة 🔥</small>
+    </div>
+    <div class="actions">
+      <button class="lang-btn" id="btnLang" type="button">English</button>
+      <button class="icon-btn" id="btnHelp" type="button" aria-label="طريقة اللعب">؟</button>
+    </div>
+  </header>
+  <div class="banner" id="banner">🔥 جديد: السلسلة أصبحت أقوى — الخلايا المتصلة تشتعل معًا</div>
+
+  <div class="modebar">
+    <button id="modeSolo" class="on" type="button">لاعب واحد</button>
+    <button id="modeDuo" type="button">لاعبان</button>
+  </div>
+
+  <div class="duo-bar" id="duoBar" style="display:none">
+    <div class="duo-card p1" id="duoCard1"><span class="duo-dot"></span>
+      <div><span class="lbl" id="lblP1">نقاط اللاعب 1</span><b id="p1Score">0</b></div>
+    </div>
+    <div class="duo-card p2" id="duoCard2"><span class="duo-dot"></span>
+      <div><span class="lbl" id="lblP2">نقاط اللاعب 2</span><b id="p2Score">0</b></div>
+    </div>
+  </div>
+  <div class="hz-turn" id="turnBadge" style="display:none">دور اللاعب 1 🔵</div>
+
+  <div class="stats">
+    <div class="stat"><span id="lblScore">النقاط</span><b id="score">0</b></div>
+    <div class="stat"><span id="lblGuesses">التخمينات</span><b id="moves">0</b></div>
+    <div class="stat"><span id="lblBest">أفضل حركة</span><b id="bestMove">0</b></div>
+    <div class="stat"><span id="lblClaimed">المُطالَب بها</span><b><span id="claimed">0</span>/<span
+          id="total">0</span></b></div>
+    <div class="stat"><span id="lblDensity">كثافة الحرارة</span><b id="heatDensity">0.00x</b></div>
+  </div>
+
+  <div class="board-area">
+    <div class="board-wrap">
+      <div id="board"></div>
+    </div>
+  </div>
+
+  <!-- التلميح تحت اللعبة (مطلوب) -->
+  <div class="hint" id="hintBox">
+    <div class="hi">💡</div>
+    <div class="ht">
+      <b id="hintTitle">تلميح</b>
+      <p id="hintText">اضغط أي خلية سداسية لعرض فئتها، ثم دوّر على لاعب يطابقها.</p>
+    </div>
+  </div>
+
+  <div class="reset-row"><button class="reset-btn" id="btnReset" type="button">لعبة جديدة</button></div>
+
+  <!-- نافذة اختيار اللاعب -->
+  <div class="hz-backdrop hidden" id="pickerModal">
+    <div class="hz-modal">
+      <div class="hz-modal-head">
+        <div>
+          <div class="hz-cat-label" id="pickerCatLabel">الفئة</div>
+          <div class="hz-cat-name" id="pickerCategory"></div>
+        </div>
+        <button class="hz-close" id="pickerClose" type="button">✕</button>
+      </div>
+      <input type="text" id="playerSearch" class="hz-search" placeholder="اكتب اسم اللاعب…" autocomplete="off">
+      <div class="hz-results" id="playerResults"></div>
+      <div class="hz-modal-hint" id="searchHint">اختر لاعبًا يطابق هذه الفئة. الخلايا المتصلة المطابقة تُشعل سلسلة! 🔥
+      </div>
+    </div>
+  </div>
+
+  <!-- المساعدة -->
+  <div class="hz-backdrop hidden" id="helpModal">
+    <div class="hz-modal hz-help">
+      <div class="hz-modal-head">
+        <div class="hz-modal-title" id="helpTitle">طريقة اللعب</div>
+        <button class="hz-close" id="helpClose" type="button">✕</button>
+      </div>
+      <h3 id="h1t"></h3>
+      <p id="h1p"></p>
+      <h3 id="h2t"></h3>
+      <p id="h2p"></p>
+      <h3 id="h3t"></h3>
+      <p id="h3p"></p>
+      <h3 id="h4t"></h3>
+      <p id="h4p"></p>
+      <h3 id="h5t"></h3>
+      <p id="h5p"></p>
+      <h3 id="h6t"></h3>
+      <p id="h6p"></p>
+    </div>
+  </div>
+
+  <!-- الفوز -->
+  <div class="hz-backdrop hidden" id="winModal">
+    <div class="hz-modal hz-win">
+      <div class="emo">🏆</div>
+      <h2 id="winTitle">اكتملت الخريطة!</h2>
+      <div class="rows">
+        <div><span id="winScoreLbl">النقاط</span>: <b id="winScore"></b></div>
+        <div><span id="winMovesLbl">التخمينات</span>: <b id="winMoves"></b></div>
+        <div><span id="winBestLbl">أفضل حركة</span>: <b id="winBest"></b></div>
+        <div><span id="winDensityLbl">كثافة الحرارة</span>: <b id="winDensity"></b></div>
+      </div>
+      <button class="hz-primary" id="winPlayAgain" type="button">العب مجددًا</button>
+    </div>
+  </div>
+
+  <div class="hz-toast hidden" id="toast"></div>
+
+  <script src="heatzone-data.js"></script>
+  <script src="heatzone-i18n.js"></script>
+  <script src="heatzone-game.js"></script>
+</body>
+
+</html>

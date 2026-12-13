@@ -1,0 +1,807 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ألعاب جماعية · Group Games</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700;800&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg: #060b10;
+      --bg2: #0a1720;
+      --sf: #0f1a22;
+      --sf2: #14262f;
+      --ink: #e8f5f1;
+      --mu: #7ea39a;
+      --ln: rgba(120, 220, 190, .16);
+      --em: #12d6a0;
+      --em2: #0aa87c;
+      --am: #ffb020;
+      --ro: #ff5d73;
+      --bl: #4c8dff;
+      color-scheme: dark;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent
+    }
+
+    html,
+    body {
+      margin: 0;
+      min-height: 100%
+    }
+
+    body {
+      background: radial-gradient(70vw 60vw at 50% -10%, rgba(18, 214, 160, .12), transparent 65%), radial-gradient(60vw 60vw at 100% 100%, rgba(255, 176, 32, .07), transparent 60%), var(--bg);
+      color: var(--ink);
+      font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button {
+      font: inherit
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      background: rgba(6, 11, 16, .82);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--ln)
+    }
+
+    .topbar .back {
+      border: 1px solid var(--ln);
+      background: var(--sf2);
+      color: var(--ink);
+      border-radius: 99px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 38px;
+      transition: .15s;
+      white-space: nowrap
+    }
+
+    .topbar .back:hover {
+      border-color: var(--em)
+    }
+
+    .topbar .brand {
+      flex: 1;
+      text-align: center;
+      font-size: 17px;
+      font-weight: 800;
+      background: linear-gradient(100deg, #fff, var(--em));
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent
+    }
+
+    .lang-btn {
+      border: 1px solid var(--ln);
+      background: var(--sf2);
+      color: var(--ink);
+      border-radius: 99px;
+      padding: 7px 12px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      min-height: 38px;
+      transition: .15s;
+      white-space: nowrap
+    }
+
+    .lang-btn:hover {
+      border-color: var(--em);
+      color: var(--em)
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      padding: 12px 12px 4px;
+      flex-wrap: wrap
+    }
+
+    .tabs button {
+      border: 1.5px solid var(--ln);
+      background: rgba(255, 255, 255, .03);
+      color: var(--mu);
+      border-radius: 99px;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 40px;
+      transition: .15s
+    }
+
+    .tabs button.on {
+      background: var(--em);
+      color: #04231b;
+      border-color: var(--em)
+    }
+
+    .tabs button:hover:not(.on) {
+      border-color: var(--em);
+      color: var(--em)
+    }
+
+    .wrap {
+      max-width: 620px;
+      margin: 0 auto;
+      padding: 8px 12px 40px
+    }
+
+    .panel {
+      display: none
+    }
+
+    .panel.on {
+      display: block;
+      animation: fade .25s ease
+    }
+
+    @keyframes fade {
+      from {
+        opacity: 0;
+        transform: translateY(6px)
+      }
+    }
+
+    h2 {
+      margin: 10px 0 2px;
+      font-size: 20px;
+      font-weight: 800
+    }
+
+    .sub {
+      font-size: 13px;
+      color: var(--mu);
+      margin: 0 0 12px
+    }
+
+    .new-btn {
+      border: 1px solid var(--ln);
+      background: var(--sf2);
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 9px 18px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 42px;
+      transition: .15s;
+      margin: 6px 0
+    }
+
+    .new-btn:hover {
+      border-color: var(--em);
+      color: var(--em)
+    }
+
+    .hint-box {
+      margin: 12px 0 0;
+      padding: 12px 16px;
+      background: rgba(18, 214, 160, .07);
+      border: 1px solid rgba(18, 214, 160, .25);
+      border-radius: 14px;
+      font-size: 13px;
+      color: #cfe8e0;
+      line-height: 1.6
+    }
+
+    /* ===== Tiki-Taka-Toe ===== */
+    .ttt-turn {
+      text-align: center;
+      font-weight: 800;
+      font-size: 15px;
+      padding: 8px;
+      margin: 6px 0
+    }
+
+    .ttt-turn.p1 {
+      color: var(--bl)
+    }
+
+    .ttt-turn.p2 {
+      color: var(--ro)
+    }
+
+    .ttt-turn.done {
+      color: var(--am)
+    }
+
+    .ttt-steals {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--mu);
+      margin-bottom: 8px
+    }
+
+    .ttt-grid {
+      display: grid;
+      grid-template-columns: 96px repeat(3, 90px);
+      grid-auto-rows: 90px;
+      gap: 6px;
+      margin: 8px auto;
+      width: max-content;
+      justify-content: center
+    }
+
+    .ttt-corner,
+    .ttt-colh,
+    .ttt-rowh {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--em);
+      padding: 4px;
+      border-radius: 10px;
+      background: rgba(18, 214, 160, .08);
+      line-height: 1.2;
+      overflow: hidden
+    }
+
+    .ttt-colh { min-height: 48px }
+    .ttt-rowh { min-height: 60px }
+
+    .ttt-cell {
+      border-radius: 12px;
+      border: 1.5px solid var(--ln);
+      background: var(--sf);
+      color: var(--ink);
+      font-size: 32px;
+      font-weight: 800;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: .15s
+    }
+
+    .ttt-cell:hover:not(:disabled) {
+      border-color: var(--em);
+      background: var(--sf2)
+    }
+
+    .ttt-cell.x {
+      color: var(--bl);
+      background: rgba(76, 141, 255, .14);
+      border-color: rgba(76, 141, 255, .5)
+    }
+
+    .ttt-cell.o {
+      color: var(--ro);
+      background: rgba(255, 93, 115, .14);
+      border-color: rgba(255, 93, 115, .5)
+    }
+
+    .ttt-cell:disabled {
+      cursor: default
+    }
+
+    .steal-tag {
+      color: var(--am);
+      font-weight: 800;
+      font-size: 12px;
+      margin-inline-start: 6px
+    }
+
+    /* ===== Tenable ===== */
+    .ten-top {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin: 6px 0 12px
+    }
+
+    .ten-top .box {
+      background: var(--sf);
+      border: 1px solid var(--ln);
+      border-radius: 12px;
+      padding: 6px 14px;
+      text-align: center
+    }
+
+    .ten-top .box span {
+      display: block;
+      font-size: 10px;
+      color: var(--mu);
+      font-weight: 700
+    }
+
+    .ten-top .box b {
+      font-size: 17px;
+      font-weight: 800
+    }
+
+    .ten-cat {
+      text-align: center;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--em);
+      margin: 6px 0 12px
+    }
+
+    .ten-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px
+    }
+
+    .ten-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--ln);
+      background: var(--sf);
+      font-size: 15px
+    }
+
+    .ten-item.got {
+      border-color: var(--em);
+      background: rgba(18, 214, 160, .1)
+    }
+
+    .ten-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--sf2);
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--em);
+      flex: none
+    }
+
+    .ten-item.got .ten-num {
+      background: var(--em);
+      color: #04231b
+    }
+
+    .ten-name {
+      font-weight: 700
+    }
+
+    .ten-input-row {
+      display: flex;
+      gap: 8px
+    }
+
+    .ten-input-row input {
+      flex: 1;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--ln);
+      background: #07131a;
+      color: #fff;
+      font-size: 16px;
+      outline: none;
+      font-family: inherit;
+      min-height: 48px
+    }
+
+    .ten-input-row input:focus {
+      border-color: var(--em);
+      box-shadow: 0 0 0 4px rgba(18, 214, 160, .15)
+    }
+
+    .ten-input-row button {
+      background: var(--em);
+      color: #04231b;
+      border: 0;
+      border-radius: 12px;
+      padding: 0 20px;
+      font-weight: 800;
+      font-size: 15px;
+      cursor: pointer;
+      min-height: 48px
+    }
+
+    #tenMsg {
+      text-align: center;
+      font-weight: 800;
+      font-size: 15px;
+      color: var(--am);
+      margin-top: 10px;
+      min-height: 22px
+    }
+
+    /* ===== Bingo ===== */
+    .bin-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 10px 0
+    }
+
+    .bin-cell {
+      position: relative;
+      aspect-ratio: 1;
+      border-radius: 14px;
+      border: 1.5px solid var(--ln);
+      background: var(--sf);
+      cursor: pointer;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 8px;
+      transition: .15s
+    }
+
+    .bin-cell:hover:not(:disabled) {
+      border-color: var(--em)
+    }
+
+    .bin-top {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 0
+    }
+
+    .bin-top img {
+      max-width: 78%;
+      max-height: 100%;
+      object-fit: contain;
+      opacity: .9;
+      pointer-events: none
+    }
+
+    .bin-cat {
+      font-size: 9px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--ink);
+      text-align: center;
+      line-height: 1.15;
+      position: relative;
+      z-index: 1
+    }
+
+    .bin-cell.marked {
+      background: rgba(18, 214, 160, .14);
+      border-color: var(--em)
+    }
+
+    .bin-cell.marked .bin-top {
+      opacity: 0
+    }
+
+    .bin-cell.marked .bin-cat {
+      opacity: 0
+    }
+
+    .bin-check {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-size: 44px;
+      color: var(--em);
+      font-weight: 800
+    }
+
+    .bin-cell:disabled {
+      cursor: default
+    }
+
+    #binMsg {
+      text-align: center;
+      font-weight: 800;
+      font-size: 18px;
+      color: var(--am);
+      min-height: 26px
+    }
+
+    /* ===== Modals ===== */
+    .hz-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 10, 14, .78);
+      backdrop-filter: blur(3px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+      animation: fade .2s ease
+    }
+
+    .hidden {
+      display: none !important
+    }
+
+    .hz-modal {
+      background: #0c1a22;
+      border: 1px solid var(--ln);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 440px;
+      max-height: 86vh;
+      overflow-y: auto;
+      padding: 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, .6)
+    }
+
+    .hz-modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 12px
+    }
+
+    .hz-cat-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--mu)
+    }
+
+    .hz-cat-name {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--em);
+      margin-top: 2px
+    }
+
+    .hz-close {
+      flex: none;
+      background: transparent;
+      border: 1px solid var(--ln);
+      color: #fff;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 14px
+    }
+
+    .hz-search {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--ln);
+      background: #07131a;
+      color: #fff;
+      font-size: 16px;
+      outline: none;
+      font-family: inherit;
+      min-height: 48px;
+      transition: .2s
+    }
+
+    .hz-search:focus {
+      border-color: var(--em);
+      box-shadow: 0 0 0 4px rgba(18, 214, 160, .15)
+    }
+
+    .hz-results {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px
+    }
+
+    .hz-result {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--sf2);
+      border: 1px solid var(--ln);
+      border-radius: 11px;
+      padding: 10px 12px;
+      cursor: pointer;
+      color: #fff;
+      font-size: 14px;
+      text-align: start;
+      width: 100%;
+      transition: .12s
+    }
+
+    .hz-result:hover {
+      background: #1b3340;
+      border-color: var(--em)
+    }
+
+    .hz-result .hz-meta {
+      font-size: 11px;
+      color: var(--mu);
+      flex: none
+    }
+
+    .hz-empty {
+      color: var(--mu);
+      font-size: 13px;
+      text-align: center;
+      padding: 14px 0
+    }
+
+    .hz-toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #07131a;
+      border: 1.5px solid var(--ln);
+      color: #fff;
+      padding: 11px 20px;
+      border-radius: 99px;
+      font-size: 13.5px;
+      font-weight: 700;
+      z-index: 60;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, .55);
+      animation: toastIn .22s ease;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis
+    }
+
+    .hz-toast.good {
+      border-color: var(--em)
+    }
+
+    .hz-toast.bad {
+      border-color: var(--ro)
+    }
+
+    @keyframes toastIn {
+      from {
+        opacity: 0;
+        transform: translate(-50%, 10px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translate(-50%, 0)
+      }
+    }
+
+    @media(max-width:520px) {
+
+      .ttt-corner,
+      .ttt-rowh {
+        width: 76px;
+        font-size: 9.5px
+      }
+
+      .ttt-colh {
+        font-size: 9.5px
+      }
+
+      .ttt-cell {
+        font-size: 24px
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header class="topbar">
+    <button class="back" id="gBack" type="button">→ الألعاب</button>
+    <div class="brand" id="gTitle">ألعاب جماعية</div>
+    <button class="lang-btn" id="gLang" type="button">English</button>
+  </header>
+
+  <div class="tabs">
+    <button id="tabTTT" class="on" type="button">تيكي-تاكا-تو</button>
+    <button id="tabTEN" type="button">تِنابل</button>
+    <button id="tabBIN" type="button">بينغو</button>
+  </div>
+
+  <div class="wrap">
+    <!-- Tiki-Taka-Toe -->
+    <section class="panel on" id="panel-ttt">
+      <h2 id="tttTitle">تيكي-تاكا-تو</h2>
+      <p class="sub" id="tttSub"></p>
+      <div class="ttt-steals"><span id="tttSteal1">✕ سرقات: 3</span><span id="tttSteal2">◯ سرقات: 3</span></div>
+      <div class="ttt-turn" id="tttTurn"></div>
+      <div class="ttt-grid" id="tttGrid"></div>
+      <button class="new-btn" id="tttNew" type="button">لعبة جديدة</button>
+      <div class="hint-box" id="tttHint"></div>
+    </section>
+
+    <!-- Tenable -->
+    <section class="panel" id="panel-ten">
+      <h2 id="tenTitle">تِنابل</h2>
+      <p class="sub" id="tenSub"></p>
+      <div class="ten-top">
+        <div class="box"><span>❤️</span><b id="tenLives">❤️❤️❤️</b></div>
+        <div class="box"><span>النقاط</span><b id="tenScore">0</b></div>
+        <div class="box"><span>الإجابات</span><b id="tenCount">0/10</b></div>
+      </div>
+      <div class="ten-cat" id="tenCat"></div>
+      <div class="ten-list" id="tenList"></div>
+      <div class="ten-input-row">
+        <input type="text" id="tenInput" autocomplete="off" placeholder="اكتب اسم اللاعب…">
+        <button id="tenGo" type="button">↵</button>
+      </div>
+      <div id="tenMsg"></div>
+      <button class="new-btn" id="tenNew" type="button">لعبة جديدة</button>
+      <div class="hint-box" id="tenHint"></div>
+    </section>
+
+    <!-- Bingo -->
+    <section class="panel" id="panel-bin">
+      <h2 id="binTitle">بينغو كروي</h2>
+      <p class="sub" id="binSub"></p>
+      <div class="bin-grid" id="binGrid"></div>
+      <div id="binMsg"></div>
+      <button class="new-btn" id="binNew" type="button">لعبة جديدة</button>
+      <div class="hint-box" id="binHint"></div>
+    </section>
+  </div>
+
+  <!-- TTT picker -->
+  <div class="hz-backdrop hidden" id="tttModal">
+    <div class="hz-modal">
+      <div class="hz-modal-head">
+        <div>
+          <div class="hz-cat-label">الفئتان</div>
+          <div class="hz-cat-name" id="tttPickerCat"></div>
+        </div>
+        <button class="hz-close" id="tttClose" type="button">✕</button>
+      </div>
+      <input type="text" id="tttSearch" class="hz-search" placeholder="اكتب اسم اللاعب…" autocomplete="off">
+      <div class="hz-results" id="tttResults"></div>
+    </div>
+  </div>
+
+  <!-- Bingo picker -->
+  <div class="hz-backdrop hidden" id="binModal">
+    <div class="hz-modal">
+      <div class="hz-modal-head">
+        <div>
+          <div class="hz-cat-label">الفئة</div>
+          <div class="hz-cat-name" id="binPickerCat"></div>
+        </div>
+        <button class="hz-close" id="binClose" type="button">✕</button>
+      </div>
+      <input type="text" id="binSearch" class="hz-search" placeholder="اكتب اسم اللاعب…" autocomplete="off">
+      <div class="hz-results" id="binResults"></div>
+    </div>
+  </div>
+
+  <div class="hz-toast hidden" id="gToast"></div>
+
+  <script src="heatzone-data.js"></script>
+  <script src="heatzone-i18n.js"></script>
+  <script src="heatzone-games.js"></script>
+</body>
+
+</html>
