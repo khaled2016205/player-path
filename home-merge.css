@@ -1,0 +1,226 @@
+/* ============================================================
+   HOME-MERGE.CSS — الرئيسية الموحّدة: شبكة كل الألعاب + ساحة داخلية
+   ============================================================ */
+.hg-all {
+  display: block
+}
+
+.hg-sec {
+  margin-bottom: 2px
+}
+
+.hg-sec .sec {
+  margin-top: 18px
+}
+
+.hcard.hg-arena-card {
+  border-color: rgba(0, 229, 160, .22);
+  background: linear-gradient(160deg, rgba(0, 229, 160, .07), color-mix(in srgb, var(--sf) 92%, transparent) 46%)
+}
+
+.hcard.hg-arena-card .ico {
+  font-size: 23px;
+  box-shadow: 0 0 0 1px rgba(0, 229, 160, .12), 0 6px 18px -8px rgba(0, 229, 160, .5)
+}
+
+.hcard .hg-best {
+  color: var(--ac) !important
+}
+
+/* pills coming from the arena (inside the party tab and the strip) */
+.hg-toast {
+  grid-column: 1/-1;
+  margin-top: 6px;
+  padding: 12px;
+  border-radius: 16px;
+  border: 1px dashed rgba(0, 229, 160, .35);
+  background: rgba(0, 229, 160, .05)
+}
+
+.hg-toast-t {
+  display: block;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--go);
+  margin-bottom: 8px
+}
+
+.hg-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 6px 6px 0;
+  padding: 8px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--ln);
+  background: var(--sf);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: .18s;
+  min-height: 40px
+}
+
+.hg-pill:hover {
+  border-color: var(--ac);
+  color: var(--ac)
+}
+
+/* inline arena screen (inside #hub, no page jump) */
+.hg-arena.on {
+  display: block;
+  animation: in .3s ease
+}
+
+.hg-back {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 4px 0 10px
+}
+
+.hg-crumb {
+  font-weight: 800;
+  font-size: 14.5px;
+  color: var(--mu);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap
+}
+
+.hg-days {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--go);
+  background: rgba(255, 201, 77, .1);
+  border: 1px solid rgba(255, 201, 77, .3);
+  padding: 4px 11px;
+  border-radius: 999px
+}
+
+button.hg-mini {
+  min-height: 34px;
+  padding: 4px 12px;
+  font-size: 12.5px
+}
+
+.ar-mode-grid-2 {
+  grid-template-columns: 1fr 1fr
+}
+
+/* مافيا · الحاكم الجلّاد */
+.mf-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  border: 1px solid var(--ln);
+  background: var(--sf2);
+  white-space: nowrap
+}
+
+.mf-mafia {
+  color: #ff9aa8;
+  border-color: rgba(255, 84, 112, .4);
+  background: rgba(255, 84, 112, .1)
+}
+
+.mf-police {
+  color: #9fc0ff;
+  border-color: rgba(76, 141, 255, .4);
+  background: rgba(76, 141, 255, .1)
+}
+
+.mf-sheriff {
+  color: var(--go);
+  border-color: rgba(255, 201, 77, .4);
+  background: rgba(255, 201, 77, .1)
+}
+
+.mf-doctor {
+  color: var(--ac);
+  border-color: rgba(0, 229, 160, .4);
+  background: rgba(0, 229, 160, .1)
+}
+
+.mf-citizen {
+  color: var(--mu)
+}
+
+.mf-role-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--ln)
+}
+
+.mf-role-row:last-child {
+  border-bottom: 0
+}
+
+.mf-role-row small {
+  color: var(--mu);
+  font-size: 12px;
+  flex: 1;
+  min-width: 140px
+}
+
+.mf-log {
+  margin: 10px 0 4px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--ln);
+  background: rgba(255, 255, 255, .025);
+  font-size: 12.5px;
+  color: var(--mu);
+  line-height: 1.8
+}
+
+.mf-ev {
+  display: flex;
+  flex-direction: column;
+  gap: 8px
+}
+
+.mf-ev-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 13px;
+  border: 1px solid var(--ln);
+  background: var(--sf);
+  font-size: 13px;
+  font-weight: 600
+}
+
+.mf-ev-w {
+  flex: none;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 62px;
+  color: var(--go);
+  font-size: 11px;
+  letter-spacing: 1px
+}
+
+.mf-ev-w i {
+  font-style: normal;
+  color: var(--mu);
+  font-size: 9.5px;
+  letter-spacing: 0
+}
+
+@media(max-width:380px) {
+  .hg-arena .ar-opts {
+    grid-template-columns: 1fr
+  }
+}

@@ -45,7 +45,7 @@
     function end(won) {
       opts.innerHTML = "";
       var r = EL("div", "ar-result " + (won ? "win" : "lose"));
-      r.innerHTML = '<span class="r-emoji">' + (won ? "📈" : "💀") + '</span><div class="r-title">' + (won ? "أكملت السلّم!" : "سقطت") + '</div><div class="r-sub">' + round + ' جولة · ' + score + ' نقطة</div>';
+      r.innerHTML = '<span class="r-emoji">' + (won ? "🥇" : "💀") + '</span><div class="r-title">' + (won ? "أكملت السلّم!" : "سقطت") + '</div><div class="r-sub">' + round + ' جولة · ' + score + ' نقطة</div>';
       root.appendChild(r);
       A.setBest("arena_ladder", score);
       api && api.done({ game: "ladder", score: score, won: won, perfect: perfect && wrong === 0, xp: score, coins: Math.round(score / 2), rounds: round });

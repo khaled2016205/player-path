@@ -7,13 +7,15 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="arena.css">
+<link rel="stylesheet" href="home-merge.css">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="مسار اللاعب">
 <meta name="description" content="ألعاب كرة قدم وألعاب جماعية — مسار اللاعب، خمّن المركز، الألغام، بدون كلام، ومثل اللاعب.">
-<meta name="theme-color" content="#070B12">
+"><meta name="theme-color" content="#070B12">
 <style>
 :root{--bg:#070B12;--sf:#0E1522;--sf2:#131C2E;--ink:#EAF1FA;--mu:#8DA2BC;--ln:#1D293B;--ac:#00E5A0;--ac2:#4C8DFF;--go:#FFC94D;--rd:#FF5470;--onac:#04120C;color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -215,6 +217,11 @@ button.pill:hover{border-color:var(--ac)}button.pill:active{transform:scale(.94)
 #toast.on,#gtoast.on{opacity:1;transform:translate(-50%,0)}
 
 /* ===== تنظيم قائمة الألعاب ===== */
+/* الرئيسية الموحّدة: بطاقات الساحة + كل الألعاب في شاشة واحدة */
+#hub.hg-arena-open > .hfilter,
+#hub.hg-arena-open > .hcat,
+#hub.hg-arena-open > #hgAll {display:none}
+#hub.hg-arena-open {padding-bottom:20px}
 .hfilter{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;margin-bottom:4px;scrollbar-width:none}
 .hfilter::-webkit-scrollbar{display:none}
 .hchip{flex:0 0 auto;font:inherit;font-size:13px;font-weight:700;padding:8px 15px;border-radius:99px;border:1px solid var(--ln);background:var(--sf);color:var(--ink);cursor:pointer;transition:.18s;min-height:40px}
@@ -290,6 +297,7 @@ button.pill:hover{border-color:var(--ac)}button.pill:active{transform:scale(.94)
       <button class="hchip" data-cat="football" type="button">⚽ كرة القدم</button>
       <button class="hchip" data-cat="squad" type="button">🌟 التشكيلات</button>
       <button class="hchip" data-cat="party" type="button">🎉 جماعية</button>
+      <button class="hchip" data-cat="arena" type="button">🏟️ الساحة</button>
     </div>
 
     <div class="hcat" data-cat="arena">
@@ -825,9 +833,9 @@ function startPlayers(){
 
 /* ===== التنقل بين الشاشات ===== */
 function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove("on")},2200)}
-var SCREENS=["hub","game","posGame","storyGame","mgGame","h2hGame","pgGame"];
+var SCREENS=["hub","game","posGame","storyGame","mgGame","h2hGame","pgGame","arena","arenaGame","arenaProfile"];
 function show(id){
-  SCREENS.forEach(function(s){$(s).classList.toggle("on",s===id)});
+  SCREENS.forEach(function(s){var el=$(s);if(el)el.classList.toggle("on",s===id)});
   window.scrollTo({top:0,behavior:"smooth"});
 }
 function enterApp(){
@@ -916,6 +924,7 @@ if(ME){enterApp()}
   <script src="arena-games.js"></script>
   <script src="arena-games2.js"></script>
   <script src="arena-games3.js"></script>
-  <script src="arena-ui.js"></script>
+  <script src="arena-games4.js"></script>
+  <script src="home-merge.js"></script>
 </body>
 </html>
