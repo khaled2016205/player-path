@@ -739,6 +739,79 @@
       box-shadow: 0 0 0 4px rgba(18, 214, 160, .15)
     }
 
+    .hz-reel-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px
+    }
+
+    .hz-reel {
+      flex: 1;
+      min-width: 0;
+      height: 42px;
+      overflow: hidden;
+      border-radius: 11px;
+      border: 1px solid var(--ln);
+      background: #07131a;
+      position: relative
+    }
+
+    .hz-reel-strip {
+      display: flex;
+      flex-direction: column;
+      transition: transform 1.1s cubic-bezier(.15, .85, .15, 1)
+    }
+
+    .hz-reel-strip span {
+      height: 42px;
+      line-height: 42px;
+      padding: 0 12px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--em);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis
+    }
+
+    .hz-reel.spinning .hz-reel-strip {
+      animation: hzReelBlur .12s linear infinite
+    }
+
+    @keyframes hzReelBlur {
+      0%, 100% { filter: blur(0) }
+      50% { filter: blur(1.4px) }
+    }
+
+    .hz-reel-btn {
+      flex: none;
+      height: 42px;
+      padding: 0 14px;
+      border-radius: 11px;
+      border: 1px solid var(--em);
+      background: rgba(18, 214, 160, .12);
+      color: var(--em);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: .15s
+    }
+
+    .hz-reel-btn:hover {
+      background: rgba(18, 214, 160, .22)
+    }
+
+    .hz-reel-win {
+      flex: none;
+      min-width: 56px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--em)
+    }
+
     .hz-results {
       margin-top: 10px;
       display: flex;
@@ -993,6 +1066,11 @@
         <button class="hz-close" id="pickerClose" type="button">✕</button>
       </div>
       <input type="text" id="playerSearch" class="hz-search" placeholder="اكتب اسم اللاعب…" autocomplete="off">
+      <div class="hz-reel-wrap">
+        <div class="hz-reel" id="hzReel"><div class="hz-reel-strip" id="hzReelStrip"><span>؟</span></div></div>
+        <button class="hz-reel-btn" id="hzReelBtn" type="button">🎰 دوّر العجلة</button>
+        <div class="hz-reel-win" id="hzReelWin"></div>
+      </div>
       <div class="hz-results" id="playerResults"></div>
       <div class="hz-modal-hint" id="searchHint">اختر لاعبًا يطابق هذه الفئة. الخلايا المتصلة المطابقة تُشعل سلسلة! 🔥
       </div>

@@ -1,5 +1,5 @@
-var C = "pp-v14";
-var ASSETS = ["./","index.html","data.js","arena.js","arena-games.js","arena-games2.js","arena-games3.js","arena-games4.js","home-merge.js","home-merge.css","arena.css","ultimate11.html","draft11.html","gamedata.js","heatzone.html","heatzone-data.js","heatzone-i18n.js","heatzone-game.js","heatzone-games.html","heatzone-games.js","_tm/tm_data.js","_tm/squads_data.js","icon.svg","icon-192.png","icon-512.png","icon-maskable-512.png","apple-touch-icon.png","manifest.webmanifest"];
+var C = "pp-v15";
+var ASSETS = ["./","index.html","data.js","arena.js","arena-games.js","arena-games2.js","arena-games3.js","arena-games4.js","home-merge.js","home-merge.css","arena.css","ultimate11.html","draft11.html","draft-v2.js","gamedata.js","heatzone.html","heatzone-data.js","heatzone-i18n.js","heatzone-game.js","heatzone-games.html","heatzone-games.js","_tm/tm_data.js","_tm/squads_data.js","_tm/squads_classic.js","icon.svg","icon-192.png","icon-512.png","icon-maskable-512.png","apple-touch-icon.png","manifest.webmanifest"];
 self.addEventListener("install", function (e) {
     e.waitUntil(caches.open(C).then(function (c) {
         // cache what exists; a single missing file must not break the whole install

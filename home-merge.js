@@ -254,7 +254,7 @@
     if (!A_) { box.innerHTML = "<p class='ar-sub'>تعذر تحميل ألعاب الساحة — أعد تحميل الصفحة.</p>"; return; }
     A_.lastScreen = "arena";
     box.innerHTML =
-      '<div class="hg-back"><button class="pill" data-hg-home type="button">← الرئيسية</button>' +
+      '<div class="hg-back"><button class="pill" data-hg-home data-nav="hub" type="button">← الرئيسية</button>' +
       '<span class="hg-crumb">🏟️ ساحة التنافس</span></div>' +
       '<div class="sec" style="margin:6px 0 12px"><span class="hg-days">🗓️ ' + fmtDay() + '</span><span class="ln"></span></div>' +
       chipRow() + stripHTML() +
@@ -274,7 +274,7 @@
     A_.lastScreen = "game";
     var box = $("homeArena");
     box.innerHTML =
-      '<div class="hg-back"><button class="pill" id="hgQuit" type="button">← الساحة</button>' +
+      '<div class="hg-back"><button class="pill" id="hgQuit" data-nav="arena" type="button">← الساحة</button>' +
       '<span class="hg-crumb">' + meta.ic + " " + esc(meta.t) + "</span></div>" +
       '<p class="ar-sub">' + esc(meta.d) + "</p>" +
       '<div id="arGameMount"></div>';
@@ -324,7 +324,7 @@
       .sort(function (a, b) { return b.b - a.b; });
 
     box.innerHTML =
-      '<div class="hg-back"><button class="pill" id="hgProfBack" type="button">← الساحة</button><span class="hg-crumb">👤 ملفي</span></div>' +
+      '<div class="hg-back"><button class="pill" id="hgProfBack" data-nav="arena" type="button">← الساحة</button><span class="hg-crumb">👤 ملفي</span></div>' +
       '<div class="ar-avatar">' + esc(av) + "</div>" +
       '<h3 style="text-align:center;margin:0 0 2px">' + esc(name) + "</h3>" +
       '<p class="ar-sub" style="text-align:center;margin:2px 0 14px">المستوى ' + lv + " · " + s.xp + " XP</p>" +
@@ -443,6 +443,8 @@
   function refresh() {
     try {
       greet();
+      if (window.__hgRefreshing) return;
+      window.__hgRefreshing = true;
       build();
       publish();
       patchArenaUI();
@@ -451,6 +453,8 @@
       renderGrids();
     } catch (e) {
       if (window.console && console.warn) console.warn("[home-merge]", e && e.message);
+    } finally {
+      window.__hgRefreshing = false;
     }
   }
 
