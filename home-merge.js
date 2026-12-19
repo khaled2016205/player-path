@@ -34,7 +34,7 @@
     { k: "mafia", t: "🕶️ مافيا والحاكم الجلّاد", tag: "اجتماعية", icon: true }
   ];
   var SOCIAL = { arena_mafia: 1, arena_verdict: 1 };
-  var HUB_GAMES = { path: 1, pos: 1, story: 1, mg: 1, h2h: 1, heat: 1, ult: 1, draft: 1, memory: 1, react: 1, wheel: 1, movies: 1, players: 1, hzgames: 1, shooter3d: 1 };
+  var HUB_GAMES = { path: 1, pos: 1, story: 1, mg: 1, h2h: 1, heat: 1, ult: 1, draft: 1, memory: 1, react: 1, wheel: 1, movies: 1, players: 1, hzgames: 1, shooter3d: 1, brick3d: 1 };
   var PILLS = ["arena_ladder", "arena_duel", "arena_joker", "arena_sabaho", "arena_mbappe", "arena_mafia", "arena_verdict"];
   if (!window.ARENA) return;
 

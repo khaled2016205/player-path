@@ -342,9 +342,10 @@ button.pill:hover{border-color:var(--ac)}button.pill:active{transform:scale(.94)
     </div>
 
     <div class="hcat" data-cat="action">
-      <div class="sec"><b>🔫 أكشن 3D</b><span class="ln"></span><span class="tag">إطلاق النار</span></div>
+      <div class="sec"><b>🔫 أكشن 3D</b><span class="ln"></span><span class="tag">إطلاق النار والكسر</span></div>
       <div class="hgrid">
         <button class="hcard" data-game="shooter3d" type="button"><span class="ico">🔫</span><b>نيون سترايك 3D</b><small>ساحة رماية ثلاثية الأبعاد · أمواج أعداء</small></button>
+        <button class="hcard" data-game="brick3d" type="button"><span class="ico">🧱</span><b>نيون بريكر 3D</b><small>كسّر جدار الطوب المضيء · 3 أرواح لكل مستوى</small></button>
       </div>
     </div>
   </section>
@@ -865,6 +866,7 @@ function openGame(k){
   else if(k==="heat"){location.href="heatzone.html";return}
   else if(k==="hzgames"){location.href="heatzone-games.html";return}
   else if(k==="shooter3d"){location.href="shooter3d.html";return}
+  else if(k==="brick3d"){location.href="brick3d.html";return}
   else{show("pgGame");
     if(k==="memory")startMemory();
     else if(k==="react")startReact();

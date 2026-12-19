@@ -763,7 +763,8 @@
       transition: transform 1.1s cubic-bezier(.15, .85, .15, 1)
     }
 
-    .hz-reel-strip span {
+    .hz-reel-strip span,
+    .hz-reel-strip > div {
       height: 42px;
       line-height: 42px;
       padding: 0 12px;
@@ -804,12 +805,7 @@
     }
 
     .hz-reel-win {
-      flex: none;
-      min-width: 56px;
-      text-align: center;
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--em)
+      display: none
     }
 
     .hz-results {

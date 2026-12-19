@@ -14,7 +14,8 @@
   var FORM = [["GK", 1], ["DEF", 4], ["MID", 4], ["FWD", 2]];
   var ROLE_AR = { GK: "حراسة", DEF: "دفاع", MID: "وسط", FWD: "هجوم" };
   var ROLE_IC = { GK: "🧤", DEF: "🛡️", MID: "🎯", FWD: "⚡" };
-  var TURNS_PER_SIDE = 3;
+  var TURNS_PER_SIDE = 11;            // 11 picks per side → a full 1-4-4-2
+  var OPEN_ROUND = 7;                 // from round 7 you may draft any pickable player
 
   var $ = function (id) { return document.getElementById(id); };
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]); }); }
@@ -25,6 +26,7 @@
   function ld(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } }
   function sv(k, v) { try { localStorage.setItem(k, v); } catch (e) { } }
   function toast(m, k) { var el = $("drToast"); if (!el) return; el.textContent = m; el.className = "dr-toast " + (k || ""); el.style.opacity = "1"; clearTimeout(el._t); el._t = setTimeout(function () { el.style.opacity = "0"; }, 2400); }
+  function hideToast() { var el = $("drToast"); if (!el) return; clearTimeout(el._t); el.style.opacity = "0"; }
   function haptic(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { } }
 
   /* ---------------- data ---------------- */
@@ -79,6 +81,18 @@
     });
     return need;
   }
+  /* رصيد كل مركز: كم لاعبًا في هذا المركز ما زال بالإمكان إضافته دون تجاوز 1-4-4-2 */
+  function roleSlot(squad, role) {
+    var cap = 0;
+    FORM.forEach(function (f) { if (f[0] === role) cap = f[1]; });
+    return Math.max(0, cap - (squad[role] || []).length);
+  }
+  /* هل يستطيع هذا الفريق إكمال المراكز الناقصة لصاحب الدور؟ */
+  function teamCanFill(team, side) {
+    var sq = side === "you" ? G.ySquad : G.rSquad;
+    var need = roleNeed(sq);
+    return team.players.some(function (p) { return !G.used[p.n] && roleSlot(sq, p.p) > 0 && need.indexOf(p.p) >= 0; });
+  }
 
   /* المرشحون من فريق واحد: المراكز الناقصة + كل اللاعبين (لا يختفي أحد) */
   function optionsFor(team, side) {
@@ -86,14 +100,16 @@
     var need = roleNeed(my);
     var taken = G.used;
     var list = team.players.filter(function (p) { return !taken[p.n]; });
-    var ok = list.filter(function (p) { return need.indexOf(p.p) >= 0; });
-    var other = list.filter(function (p) { return need.indexOf(p.p) < 0; });
-    return { need: need, primary: ok, other: other, all: list };
+    var ok = list.filter(function (p) { return roleSlot(my, p.p) > 0 && need.indexOf(p.p) >= 0; });
+    var other = list.filter(function (p) { return roleSlot(my, p.p) > 0 && need.indexOf(p.p) < 0; });
+    return { need: need, primary: ok, other: openPhase() ? other.concat(ok) : other, all: list };
   }
   function hasSupply(team, side) {
     var o = optionsFor(team, side);
     return o.primary.length > 0;
   }
+  /* بعد OPEN_ROUND يصير أي لاعب من الفريق المتاح متاحًا (لا يقيّدك وضع 1-4-4-2 حتى النهاية) */
+  function openPhase() { return !!G && G.userTurns >= OPEN_ROUND; }
 
   /* ---------------- spin (roulette) ---------------- */
   function poolFor(rival) {
@@ -111,8 +127,9 @@
       var matches = src.filter(function (s) { return s.club === rival.club; });
       return matches.length ? matches : [rival];
     }
-    // فضّل فريقًا يقدّم مركزًا ناقصًا لك
-    var good = src.filter(function (s) { return hasSupply(s, "you"); });
+    // فضّل فريقًا يقدّم مركزًا ناقصًا للاعب الذي بدوره
+    var forSide = G && G.rivalMode === "pick" && G.rivalTurns === 0 && !rival ? "ai" : (G ? sideForTurn() : "you");
+    var good = src.filter(function (s) { return teamCanFill(s, forSide); });
     if (good.length && Math.random() < 0.7) src = good;
     return src;
   }
@@ -234,19 +251,24 @@
     nextTeam();
   }
 
-  function turnNo() { return G.picked.length + 1; }
   function sideForTurn() { return G.picked.length % 2 === 0 ? "you" : "ai"; }
+  function pickableTeam(side) {
+    var pool = poolFor(side === "ai" && G.rivalMode === "pick" && G.rivalTurns === 0 && G.rivalTeam ? G.rivalTeam : null);
+    var good = pool.filter(function (s) { return teamCanFill(s, side); });
+    if (good.length) return pick(good);
+    var allGood = SQ.filter(function (s) { return teamCanFill(s, side); });
+    return allGood.length ? pick(allGood) : pick(pool);
+  }
 
   function nextTeam() {
     if (G.userTurns >= TURNS_PER_SIDE && G.rivalTurns >= TURNS_PER_SIDE) return finish();
     var side = sideForTurn();
+    if (side === "you" && G.userTurns >= TURNS_PER_SIDE) { G.picked.push("you"); return nextTeam(); }
+    if (side === "ai" && G.rivalTurns >= TURNS_PER_SIDE) { G.picked.push("ai"); return nextTeam(); }
     var wantRival = side === "ai";
     var team;
     if (wantRival && G.rivalMode === "pick" && G.rivalTurns === 0 && G.rivalTeam) team = G.rivalTeam;
-    else {
-      var pool = poolFor(wantRival && G.rivalMode === "pick" ? G.rivalTeam : null);
-      team = pick(pool);
-    }
+    else team = pickableTeam(side);
     G.phase = "spin";
     renderTurn();
     $("drSelBar").classList.remove("on");
@@ -264,7 +286,7 @@
   function doSpin() {
     if (!G || G.phase !== "spin") return;
     var side = sideForTurn();
-    var team = G._pending || pick(poolFor());
+    var team = G._pending || pickableTeam(side);
     if (side === "ai" && G.rivalMode === "pick" && G.rivalTurns === 0 && G.rivalTeam) team = G.rivalTeam;
     G.phase = "spinning";
     var btn = $("drSpin");
@@ -273,6 +295,7 @@
       G.phase = "pick";
       if (side === "you") {
         G.yRound = team;
+        G.claimTarget = null;
         $("drTheirsNm").textContent = team.club; $("drTheirsYr").textContent = team.season;
         $("drSelBar").classList.add("on"); $("drSelTeam").textContent = team.club + " · " + team.season;
         $("drSpinHint").textContent = "اختر لاعبًا من " + team.club + " " + team.season + " — مراكزك الناقصة تظهر أولًا";
@@ -309,7 +332,19 @@
 
   function addToSquad(side, p) {
     var sq = side === "you" ? G.ySquad : G.rSquad;
-    if (sq[p.p] && sq[p.p].length < 11) sq[p.p].push(p); else return false;
+    if (!sq[p.p]) return false;
+    var need = roleNeed(sq);
+    if (need.length) {
+      // ما دامت المراكز الناقصة موجودة: اضبط صاحب اللاعب على أول مركز ناقص
+      if (need.indexOf(p.p) < 0) {
+        var role = need[0];
+        sq[role].push({ n: p.n, p: role, img: p.img || "", hm: p.hm || 0 });
+        G.used[p.n] = 1;
+        return true;
+      }
+    }
+    if (roleSlot(sq, p.p) <= 0) return false;
+    sq[p.p].push(p);
     G.used[p.n] = 1;
     return true;
   }
@@ -319,7 +354,7 @@
     if (!G || G.phase !== "pick" || !G.yRound) return;
     if (G.used[p.n]) { toast("اللاعب تم اختياره سابقًا", "bad"); return; }
     var need = roleNeed(G.ySquad);
-    if (need.length && need.indexOf(p.p) < 0) { toast("تحتاج مركز " + need.map(function (r) { return ROLE_AR[r]; }).join(" / ") + " الآن", "bad"); return; }
+    if (need.length && need.indexOf(p.p) < 0 && !openPhase()) { toast("تحتاج مركز " + need.map(function (r) { return ROLE_AR[r]; }).join(" / ") + " الآن", "bad"); return; }
     if (!addToSquad("you", p)) { toast("لا مكان لهذا المركز", "bad"); return; }
     G.lastPlayer = p.n;
     if (G.picked.length === 0 && G.board.length) G.board[0].label = last(p.n);
@@ -361,6 +396,10 @@
     var o = optionsFor(team, "ai");
     var list = o.primary.length ? o.primary : o.other;
     if (!list.length) { G.rivalTurns++; G.picked.push("ai"); renderAll(); return setTimeout(nextTeam, 400); }
+    // إذا ما زال للكمبيوتر مراكز ناقصة لا يملكها هذا الفريق، يختار لاعبًا من كل الفرق ثم يُسجَّل في أول مركز ناقص
+    if (!o.primary.length && roleNeed(G.rSquad).length) {
+      list = SQ.reduce(function (acc, s) { return acc.concat(s.players.filter(function (p) { return !G.used[p.n]; })); }, []);
+    }
     list = list.slice().sort(function (a, b) { return (b.hm || 0) - (a.hm || 0); });
     var top = list.slice(0, Math.min(3, list.length));
     var choice = Math.random() < 0.8 ? top[0] : pick(top);
@@ -378,7 +417,7 @@
   /* ---------------- render ---------------- */
   function renderTurn() {
     var side = sideForTurn();
-    $("drRoundNo").textContent = Math.min(6, G.picked.length + 1);
+    $("drRoundNo").textContent = G.picked.length + 1;
     $("drYoursNm").textContent = last(G.lastPlayer || "") || "—";
     $("drYoursYr").textContent = squadAll(G.ySquad).length + "/11";
     $("drTurnBadge").textContent = side === "you" ? "🟢 دورك" : "🔴 دور الكمبيوتر";
@@ -428,13 +467,16 @@
   /* ---------------- finish ---------------- */
   function finish() {
     G.phase = "done";
+    G.yRound = null;
     var mine = powerOf(G.ySquad), theirs = powerOf(G.rSquad);
     var won = mine > theirs;
     var score = Math.max(20, Math.min(120, Math.round(mine / 6) + G.steals.you * 3 + G.maxCombo * 2));
     var best = +ld("pp_draft_best", 0);
     if (score > best) { sv("pp_draft_best", score); best = score; $("drBestTag").textContent = "⭐ رقم قياسي جديد!"; }
     else $("drBestTag").textContent = "أفضل نتيجة لك: " + best;
+    $("drGame").classList.remove("on");
     $("drResult").classList.add("on");
+    hideToast();
     $("drResultTitle").textContent = won ? "🏆 فزت على الكمبيوتر!" : mine === theirs ? "🤝 تعادل — قيمتان متساويتان" : "💻 خسرت أمام الكمبيوتر";
     $("drResultSub").textContent = "أنت " + mine + "M€ — " + (G.rivalTeam ? G.rivalTeam.club : "الكمبيوتر") + " " + theirs + "M€ · سرقاتك: " + G.steals.you + " · أطول سلسلة: " + G.maxCombo;
     renderPitch(G.ySquad, $("drResYou"));

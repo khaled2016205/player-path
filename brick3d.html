@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#070b14">
+  <title>نيون بريكر 3D · Neon Breaker</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧱</text></svg>">
+  <style>
+    :root { --bg: #070b14; --cy: #12d6a0; --am: #ffb020; --ro: #ff5d73; --vi: #9b7bff; --bl: #4c8dff; --ink: #e8f5f1; --mu: #7ea39a }
+    * { box-sizing: border-box; margin: 0; padding: 0 }
+    html, body { height: 100%; overflow: hidden; background: var(--bg); color: var(--ink); font-family: 'IBM Plex Sans Arabic', system-ui, 'Segoe UI', Tahoma, sans-serif; user-select: none; -webkit-user-select: none; touch-action: none; -webkit-tap-highlight-color: transparent }
+    #c { position: fixed; inset: 0; display: block; width: 100%; height: 100%; cursor: pointer }
+    #hud { position: fixed; inset: 0; pointer-events: none; opacity: 0; transition: opacity .3s }
+    #hud.on { opacity: 1 }
+    .hud-top { position: absolute; top: 12px; left: 14px; right: 14px; display: flex; align-items: flex-start; justify-content: space-between; gap: 10px }
+    .pill { background: rgba(7, 11, 20, .62); border: 1px solid rgba(18, 214, 160, .28); border-radius: 12px; padding: 8px 12px; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px) }
+    .pill .lbl { display: block; font-size: 10px; color: var(--mu); font-weight: 700; letter-spacing: .5px }
+    .pill .val { font-size: 20px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums }
+    .lvl-chip { border-color: rgba(255, 176, 32, .45); text-align: center }
+    .lvl-chip .val { color: var(--am) }
+    .score-chip { text-align: left }
+    .lives { display: flex; gap: 4px; align-items: center; font-size: 18px; color: var(--ro) }
+    #banner { position: absolute; left: 0; right: 0; top: 24%; text-align: center; opacity: 0; transform: translateY(-8px) }
+    #banner.show { animation: bn 2s ease forwards }
+    @keyframes bn { 0% { opacity: 0; transform: translateY(10px) scale(.96) } 12% { opacity: 1; transform: translateY(0) scale(1) } 78% { opacity: 1 } 100% { opacity: 0 } }
+    #bannerTxt { font-size: clamp(26px, 6vw, 44px); font-weight: 800; text-shadow: 0 0 24px rgba(18, 214, 160, .7), 0 2px 0 rgba(0, 0, 0, .5) }
+    #bannerSub { font-size: clamp(13px, 2.6vw, 17px); color: var(--am); font-weight: 700; margin-top: 4px }
+    #combo { position: absolute; left: 50%; top: 64%; transform: translateX(-50%); font-size: clamp(20px, 4vw, 30px); font-weight: 800; color: var(--am); text-shadow: 0 0 18px rgba(255, 176, 32, .7); opacity: 0; transition: opacity .2s }
+    #combo.on { opacity: 1 }
+    .hint { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); font-size: 12px; color: var(--mu); background: rgba(7, 11, 20, .55); padding: 5px 12px; border-radius: 999px; white-space: nowrap }
+    /* hint-safe: on short or touch screens the hint bar overlaps the paddle / touch buttons */
+    @media (max-height: 600px), (pointer: coarse) { .hint { display: none } }
+    body.touch .hint { display: none }
+    .ov { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; padding: 18px; background: radial-gradient(ellipse at 50% 30%, rgba(18, 214, 160, .12), rgba(7, 11, 20, .86) 62%, rgba(7, 11, 20, .96)); z-index: 10; transition: opacity .25s }
+    .ov.hide { opacity: 0; pointer-events: none }
+    .card { width: 100%; max-width: 520px; background: rgba(12, 26, 34, .84); border: 1px solid rgba(18, 214, 160, .32); border-radius: 22px; padding: 22px 20px; box-shadow: 0 24px 70px rgba(0, 0, 0, .6); text-align: center; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px) }
+    .card .tag { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: 1px; color: var(--am); border: 1px solid rgba(255, 176, 32, .45); border-radius: 999px; padding: 3px 10px; margin-bottom: 10px }
+    .card h1 { font-size: clamp(28px, 7vw, 40px); font-weight: 800; line-height: 1.15; background: linear-gradient(180deg, #fff, #9ff5e0 55%, #12d6a0); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 16px rgba(18, 214, 160, .45)) }
+    .card .sub { color: var(--mu); font-size: 14px; margin-top: 6px; line-height: 1.7 }
+    .keys { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 16px 0 6px; text-align: right }
+    .krow { display: flex; align-items: center; gap: 8px; background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 255, 255, .07); border-radius: 11px; padding: 7px 9px; font-size: 12.5px; color: #cfe9e1 }
+    kbd { display: inline-block; min-width: 24px; text-align: center; font-family: inherit; font-size: 11px; font-weight: 800; color: var(--ink); background: #16222e; border: 1px solid rgba(18, 214, 160, .32); border-bottom-width: 3px; border-radius: 6px; padding: 2px 6px; white-space: nowrap }
+    .btn { margin-top: 14px; width: 100%; border: 0; border-radius: 14px; padding: 14px 18px; font-family: inherit; font-size: 18px; font-weight: 800; color: #04120e; background: linear-gradient(180deg, #5df0c8, #12d6a0 55%, #0aa87c); box-shadow: 0 8px 26px rgba(18, 214, 160, .35), 0 2px 0 #0b7a5d; cursor: pointer; transition: transform .1s }
+    .btn:active { transform: translateY(2px); box-shadow: 0 4px 16px rgba(18, 214, 160, .3) }
+    .stats { display: flex; gap: 10px; justify-content: center; margin: 16px 0 4px; flex-wrap: wrap }
+    .stat { flex: 1; min-width: 100px; background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 255, 255, .08); border-radius: 14px; padding: 10px 8px }
+    .stat .v { font-size: 26px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums }
+    .stat .l { font-size: 11px; color: var(--mu); font-weight: 700; margin-top: 2px }
+    .stat.gold .v { color: var(--am) }
+    #ovPause { background: rgba(7, 11, 20, .62); z-index: 9 }
+    #ovPause .card { max-width: 360px }
+    #touch { display: none; position: fixed; inset: 0; z-index: 5; pointer-events: none }
+    body.touch #touch.on { display: block }
+    .tbtn { position: absolute; width: 84px; height: 84px; border-radius: 50%; pointer-events: auto; border: 1.5px solid rgba(18, 214, 160, .45); background: rgba(18, 214, 160, .12); color: var(--ink); font-size: 30px; display: flex; align-items: center; justify-content: center }
+    .tbtn:active, .tbtn.on { background: rgba(18, 214, 160, .32) }
+    #tLeft { left: 18px; bottom: 26px }
+    #tRight { left: 116px; bottom: 26px }
+    #tLaunch { right: 22px; bottom: 30px; width: 96px; height: 96px; border-color: rgba(255, 176, 32, .6); background: rgba(255, 176, 32, .16); color: var(--am); font-size: 24px }
+    @media (prefers-reduced-motion: reduce) { #banner.show { animation-duration: .01s } }
+  </style>
+</head>
+
+<body>
+  <canvas id="c"></canvas>
+  <div id="hud">
+    <div class="hud-top">
+      <div class="pill score-chip"><span class="lbl">النقاط</span><span class="val" id="scoreTxt">0</span></div>
+      <div class="pill lvl-chip"><span class="lbl">المستوى</span><span class="val" id="lvlTxt">1</span></div>
+      <div class="pill"><span class="lbl">الأرواح</span><span class="lives" id="livesTxt">❤❤❤</span></div>
+    </div>
+    <div id="banner"><div id="bannerTxt"></div><div id="bannerSub"></div></div>
+    <div id="combo"></div>
+    <div class="hint">حرّك الفأرة/الأصابع للتوجيه · Space أو النقر للإطلاق</div>
+  </div>
+
+  <div id="touch">
+    <button class="tbtn" id="tLeft" type="button">◀</button>
+    <button class="tbtn" id="tRight" type="button">▶</button>
+    <button class="tbtn" id="tLaunch" type="button">🚀</button>
+  </div>
+
+  <div class="ov" id="ovStart">
+    <div class="card">
+      <span class="tag">3D BREAKER · NEON ARENA</span>
+      <h1>نيون بريكر 3D</h1>
+      <p class="sub">كسّر كل الطوب المضيء! 3 أرواح لكل مستوى — بعض الطوب يحتاج ضربتين، وبعضه يمنحك بونصًا.</p>
+      <div class="keys">
+        <div class="krow"><kbd>الماوس</kbd> تحريك المنصة</div>
+        <div class="krow"><kbd>←</kbd><kbd>→</kbd> توجيه المنصة</div>
+        <div class="krow"><kbd>Space</kbd> / <kbd>نقر</kbd> إطلاق الكرة</div>
+        <div class="krow"><kbd>Esc</kbd> إيقاف مؤقت</div>
+      </div>
+      <button class="btn" id="brStartBtn" type="button">🧱 ابدأ اللعب</button>
+    </div>
+  </div>
+
+  <div class="ov hide" id="ovPause">
+    <div class="card">
+      <span class="tag">PAUSED</span>
+      <h1 style="font-size:30px">⏸ متوقف</h1>
+      <p class="sub">اضغط متابعة للاستمرار</p>
+      <button class="btn" id="brResumeBtn" type="button">متابعة</button>
+    </div>
+  </div>
+
+  <div class="ov hide" id="ovOver">
+    <div class="card">
+      <span class="tag">GAME OVER</span>
+      <h1 style="font-size:32px">💥 انتهت اللعبة</h1>
+      <div class="stats">
+        <div class="stat gold"><div class="v" id="goScore">0</div><div class="l">النقاط</div></div>
+        <div class="stat"><div class="v" id="goLvl">1</div><div class="l">أعلى مستوى</div></div>
+      </div>
+      <button class="btn" id="brAgainBtn" type="button">↻ العب مرة أخرى</button>
+    </div>
+  </div>
+
+  <script src="three.min.js"></script>
+  <script src="brick3d.js"></script>
+</body>
+
+</html>
