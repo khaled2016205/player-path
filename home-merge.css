@@ -239,3 +239,55 @@ button.hg-mini {
 .hg-back:has(.hg-crumb) .pill {
   transform: scaleX(-1)
 }
+
+/* ============================================================
+   قسم «ألعاب 3D» — بطاقات روابط مباشرة بلمسة ثلاثية الأبعاد
+   ============================================================ */
+.hcard.hg-g3d {
+  position: relative;
+  text-decoration: none;
+  border-color: rgba(0, 229, 160, .28);
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgba(76, 141, 255, .16), transparent 55%),
+    linear-gradient(160deg, rgba(0, 229, 160, .10), color-mix(in srgb, var(--sf) 92%, transparent) 52%)
+}
+
+.hcard.hg-g3d .ico {
+  font-size: 24px;
+  background: linear-gradient(145deg, rgba(0, 229, 160, .26), rgba(76, 141, 255, .16));
+  border-color: rgba(0, 229, 160, .36);
+  box-shadow: 0 0 0 1px rgba(0, 229, 160, .14), 0 8px 20px -8px rgba(0, 229, 160, .55)
+}
+
+.hcard.hg-g3d b {
+  color: #eafff8
+}
+
+.hcard.hg-g3d:hover {
+  border-color: rgba(0, 229, 160, .62);
+  box-shadow: 0 16px 30px rgba(0, 0, 0, .45), 0 0 22px -10px rgba(0, 229, 160, .6)
+}
+
+.hcard.hg-g3d .hg-tag {
+  position: absolute;
+  top: 10px;
+  inset-inline-end: 10px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .3px;
+  color: var(--go, #ffc94d);
+  border: 1px solid rgba(255, 201, 77, .4);
+  background: rgba(255, 201, 77, .10);
+  border-radius: 999px;
+  padding: 2px 8px;
+  pointer-events: none
+}
+
+/* أول بطاقتين (نيون سترايك ونيون بريكر) أعرض قليلًا: تمتد البطاقة الأولى على عمودين على الجوال الصغير */
+@media(min-width:420px) {
+  .hcard.hg-g3d:first-child,
+  .hcard.hg-g3d:nth-child(2),
+  .hcard.hg-g3d:nth-child(3) {
+    grid-column: span 1
+  }
+}

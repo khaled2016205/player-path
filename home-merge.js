@@ -17,21 +17,39 @@
   }
   function A() { return window.ARENA; }
 
+  /* ترتيب جديد للرئيسية: الأقسام من الأكثر شعبية إلى الأقل — أولًا ألعاب 3D
+     (لأنها الأبرز الآن) ثم كرة القدم ثم التشكيلات ثم الجماعية ثم الساحة ثم مافيا */
   var CHIPS = [
     { k: "all", t: "الكل" },
-    { k: "arena", t: "🔥 الساحة" },
+    { k: "games3d", t: "🎮 ألعاب 3D" },
     { k: "football", t: "⚽ كرة القدم" },
     { k: "squad", t: "🌟 التشكيلات" },
-    { k: "party", t: "🎉 جماعية" }
+    { k: "party", t: "🎉 جماعية" },
+    { k: "arena", t: "🔥 الساحة" }
   ];
-  var CHIPS_ALL = CHIPS.concat([{ k: "action", t: "🔫 أكشن 3D" }, { k: "mafia", t: "🕶️ مافيا وقتل" }]);
+  var CHIPS_ALL = CHIPS.concat([{ k: "mafia", t: "🕶️ مافيا وقتل" }]);
   var SECTIONS = [
-    { k: "arena", t: "🔥 ساحة التنافس", tag: "نقاط ومستويات", icon: false },
+    { k: "games3d", t: "🎮 ألعاب ثلاثية الأبعاد", tag: "9 ألعاب WebGL", icon: false },
     { k: "football", t: "⚽ كرة القدم", tag: "تخمين", icon: true },
     { k: "squad", t: "🌟 التشكيلات", tag: "", icon: true },
     { k: "party", t: "🎉 ألعاب جماعية", tag: "للتجمعات", icon: true },
-    { k: "action", t: "🔫 أكشن 3D", tag: "إطلاق النار", icon: true },
+    { k: "arena", t: "🔥 ساحة التنافس", tag: "نقاط ومستويات", icon: false },
     { k: "mafia", t: "🕶️ مافيا والحاكم الجلّاد", tag: "اجتماعية", icon: true }
+  ];
+  // بطاقات قسم «ألعاب 3D»: اسم + وصف + وسيلة الفتح (رابط صفحة أو فتح مباشر عبر ?g=)
+  var GAMES3D_CARDS = [
+    { id: "shooter3d", ico: "🔫", t: "نيون سترايك 3D", d: "ساحة رماية ثلاثية الأبعاد · أمواج أعداء", href: "shooter3d.html", tag: "رماية" },
+    { id: "brick3d", ico: "🧱", t: "نيون بريكر 3D", d: "كسّر جدار الطوب المضيء · 3 أرواح لكل مستوى", href: "brick3d.html", tag: "كسر" },
+    { id: "arcade3d", ico: "🕹️", t: "أركيد 3D", d: "9 ألعاب مصغّرة ثلاثية الأبعاد في صفحة واحدة", href: "games3d.html", tag: "أركيد" },
+    { id: "memory", ico: "🃏", t: "الذاكرة 3D", d: "اقلب بطاقتين ثلاثيتي الأبعاد وطابق الأزواج", href: "games3d.html?g=memory", tag: "ذاكرة" },
+    { id: "react", ico: "⚡", t: "سرعة البديهة 3D", d: "اضغط القرص فور تحوّل حلقته للأخضر", href: "games3d.html?g=react", tag: "سرعة" },
+    { id: "wheel", ico: "🎡", t: "عجلة التحديات 3D", d: "عجلة دوّارة ثلاثية الأبعاد تختار تحدّيك", href: "games3d.html?g=wheel", tag: "عجلة" },
+    { id: "goal", ico: "⚽", t: "فرصة الهدف 3D", d: "سدد الكرة نحو المرمى وتجاوز الحارس", href: "games3d.html?g=goal", tag: "تسديد" },
+    { id: "penalty", ico: "🥅", t: "ركلات الجزاء 3D", d: "5 ركلات ضد حارس متحرك — سكّن الكرة", href: "games3d.html?g=penalty", tag: "جزاء" },
+    { id: "whack", ico: "🔨", t: "ضرب الخلد 3D", d: "اضرب الخُلد الخارج من الحفر قبل أن يهرب", href: "games3d.html?g=whack", tag: "سريعة" },
+    { id: "star", ico: "🌟", t: "صائد النجم 3D", d: "اجمع النجوم الذهبية وتجنب القنابل", href: "games3d.html?g=star", tag: "جمع" },
+    { id: "bounce", ico: "🏓", t: "حارس الملعب 3D", d: "حرّك اللوح بالفأرة لأصداد الكرة", href: "games3d.html?g=bounce", tag: "صدّ" },
+    { id: "tictac", ico: "🧩", t: "تيك تاك تو 3D", d: "لوحة 4×4×4 ثلاثية الأبعاد ضد الكمبيوتر", href: "games3d.html?g=tictac", tag: "ذكاء" }
   ];
   var SOCIAL = { arena_mafia: 1, arena_verdict: 1 };
   var HUB_GAMES = { path: 1, pos: 1, story: 1, mg: 1, h2h: 1, heat: 1, ult: 1, draft: 1, memory: 1, react: 1, wheel: 1, movies: 1, players: 1, hzgames: 1, shooter3d: 1, brick3d: 1, arcade3d: 1 };
@@ -144,7 +162,7 @@
         }).join("");
       }
     }
-    ["football", "squad", "party", "action"].forEach(function (secKey) {
+    ["football", "squad", "party"].forEach(function (secKey) {
       var grid = document.querySelector('#hgAll [data-grid="' + secKey + '"]');
       if (!grid) return;
       var keep = grid.querySelector(".hg-toast");
@@ -158,6 +176,15 @@
       });
       if (keep) grid.appendChild(keep);
     });
+    /* قسم «ألعاب 3D»: نبنيه مباشرة من GAMES3D_CARDS (رابط مباشر لكل لعبة) */
+    var g3 = document.querySelector('#hgAll [data-grid="games3d"]');
+    if (g3) {
+      g3.innerHTML = GAMES3D_CARDS.map(function (c) {
+        return '<a class="hcard hg-g3d" href="' + c.href + '" data-game="' + c.id + '">' +
+          '<span class="ico">' + c.ico + '</span><b>' + esc(c.t) + '</b><small>' + esc(c.d) + '</small>' +
+          '<span class="hg-tag">' + esc(c.tag) + '</span></a>';
+      }).join("");
+    }
   }
 
   /* ---------------- routable screens: native + arena inline ---------------- */
@@ -377,6 +404,7 @@
     // the app binds openGame to every [data-game] card inline (before we move them here);
     // clear that bound handler on our copies so a missing key can never call openGame("undefined")
     hub.querySelectorAll('#hgAll [data-game]').forEach(function (b) {
+      if (b.classList.contains("hg-g3d")) return; // روابط مباشرة — تنتقل طبيعيًا
       b.onclick = function () {
         var k = b.getAttribute("data-game");
         if (k && k !== "undefined" && typeof window.openGame === "function") window.openGame(k);
@@ -399,6 +427,8 @@
         }
         var t = e.target.closest && e.target.closest("[data-game]");
         if (t && hub.contains(t)) {
+          // بطاقات قسم «ألعاب 3D» روابط مباشرة (games3d.html?g=...) — ندع المتصفح ينتقل طبيعيًا
+          if (t.classList.contains("hg-g3d")) return;
           var k = t.getAttribute("data-game");
           e.stopPropagation();
           if (!k || k === "undefined") { e.preventDefault(); return; }
