@@ -297,6 +297,7 @@ button.pill:hover{border-color:var(--ac)}button.pill:active{transform:scale(.94)
       <button class="hchip" data-cat="football" type="button">⚽ كرة القدم</button>
       <button class="hchip" data-cat="squad" type="button">🌟 التشكيلات</button>
       <button class="hchip" data-cat="party" type="button">🎉 جماعية</button>
+      <button class="hchip" data-cat="action" type="button">🔫 أكشن 3D</button>
       <button class="hchip" data-cat="arena" type="button">🏟️ الساحة</button>
     </div>
 
@@ -337,6 +338,13 @@ button.pill:hover{border-color:var(--ac)}button.pill:active{transform:scale(.94)
         <button class="hcard" data-game="movies" type="button"><span class="ico">🎬</span><b>بدون كلام</b><small>مثّل الفيلم دون كلام</small></button>
         <button class="hcard" data-game="players" type="button"><span class="ico">🤩</span><b>مثل اللاعب</b><small>مثّل أسطورة كروية</small></button>
         <button class="hcard" data-game="hzgames" type="button"><span class="ico">🎮</span><b>ألعاب جماعية كروية</b><small>تيكي-تاكا · تنابل · بينغو</small></button>
+      </div>
+    </div>
+
+    <div class="hcat" data-cat="action">
+      <div class="sec"><b>🔫 أكشن 3D</b><span class="ln"></span><span class="tag">إطلاق النار</span></div>
+      <div class="hgrid">
+        <button class="hcard" data-game="shooter3d" type="button"><span class="ico">🔫</span><b>نيون سترايك 3D</b><small>ساحة رماية ثلاثية الأبعاد · أمواج أعداء</small></button>
       </div>
     </div>
   </section>
@@ -856,6 +864,7 @@ function openGame(k){
   else if(k==="draft"){location.href="draft11.html";return}
   else if(k==="heat"){location.href="heatzone.html";return}
   else if(k==="hzgames"){location.href="heatzone-games.html";return}
+  else if(k==="shooter3d"){location.href="shooter3d.html";return}
   else{show("pgGame");
     if(k==="memory")startMemory();
     else if(k==="react")startReact();

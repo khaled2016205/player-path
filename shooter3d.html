@@ -1,0 +1,784 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#070b14">
+  <title>نيون سترايك · 3D Shooter</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon"
+    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔫</text></svg>">
+  <style>
+    :root {
+      --bg: #070b14;
+      --cy: #12d6a0;
+      --am: #ffb020;
+      --ro: #ff5d73;
+      --ink: #e8f5f1;
+      --mu: #7ea39a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    html,
+    body {
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'IBM Plex Sans Arabic', system-ui, 'Segoe UI', Tahoma, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      -webkit-tap-highlight-color: transparent
+    }
+
+    #c {
+      position: fixed;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair
+    }
+
+    /* ---------- HUD ---------- */
+    #hud {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity .3s
+    }
+
+    #hud.on {
+      opacity: 1
+    }
+
+    .hud-top {
+      position: absolute;
+      top: 12px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px
+    }
+
+    .pill {
+      background: rgba(7, 11, 20, .62);
+      border: 1px solid rgba(18, 214, 160, .28);
+      border-radius: 12px;
+      padding: 8px 12px;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px)
+    }
+
+    .hp-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 176px
+    }
+
+    .hp-ico {
+      font-size: 18px;
+      line-height: 1
+    }
+
+    .hp-bar {
+      position: relative;
+      flex: 1;
+      height: 12px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, .08);
+      overflow: hidden;
+      border: 1px solid rgba(18, 214, 160, .3)
+    }
+
+    #hpFill {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 100%;
+      background: linear-gradient(90deg, #0aa87c, #12d6a0 60%, #7ff5d6);
+      border-radius: 8px;
+      transition: width .18s ease;
+      box-shadow: 0 0 12px rgba(18, 214, 160, .55)
+    }
+
+    .hp-bar.low #hpFill {
+      background: linear-gradient(90deg, #c42b43, #ff5d73 70%, #ff9aa8);
+      box-shadow: 0 0 12px rgba(255, 93, 115, .6)
+    }
+
+    #hpTxt {
+      font-weight: 800;
+      font-size: 15px;
+      min-width: 30px;
+      text-align: center;
+      color: var(--cy)
+    }
+
+    .hp-bar.low~#hpTxt {
+      color: var(--ro)
+    }
+
+    .wave-chip {
+      border-color: rgba(255, 176, 32, .45);
+      color: var(--am);
+      font-weight: 800;
+      font-size: 14px;
+      display: flex;
+      gap: 6px;
+      align-items: center
+    }
+
+    .score-chip {
+      text-align: left;
+      border-color: rgba(18, 214, 160, .28);
+    }
+
+    .score-chip .lbl {
+      display: block;
+      font-size: 10px;
+      color: var(--mu);
+      font-weight: 700;
+      letter-spacing: .5px
+    }
+
+    #scoreTxt {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums
+    }
+
+    /* crosshair */
+    #cross {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 0;
+      height: 0;
+      --gap: 7px;
+      --len: 8px;
+      --col: rgba(232, 245, 241, .92);
+    }
+
+    #cross i {
+      position: absolute;
+      background: var(--col);
+      box-shadow: 0 0 4px rgba(0, 0, 0, .8), 0 0 6px rgba(18, 214, 160, .5);
+      border-radius: 2px;
+      transition: background .08s
+    }
+
+    #cross .t {
+      width: 2px;
+      height: var(--len);
+      left: -1px;
+      top: calc(-1 * var(--gap) - var(--len))
+    }
+
+    #cross .b {
+      width: 2px;
+      height: var(--len);
+      left: -1px;
+      top: var(--gap)
+    }
+
+    #cross .l {
+      height: 2px;
+      width: var(--len);
+      top: -1px;
+      left: calc(-1 * var(--gap) - var(--len))
+    }
+
+    #cross .r {
+      height: 2px;
+      width: var(--len);
+      top: -1px;
+      left: var(--gap)
+    }
+
+    #cross .d {
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      left: -1.5px;
+      top: -1.5px;
+      background: var(--am);
+      box-shadow: 0 0 6px rgba(255, 176, 32, .9)
+    }
+
+    #cross.hit i {
+      background: var(--ro)
+    }
+
+    #cross.hit.crit i {
+      background: var(--am)
+    }
+
+    /* hitmarker */
+    #hitm {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 34px;
+      height: 34px;
+      margin: -17px 0 0 -17px;
+      opacity: 0;
+      transform: rotate(45deg) scale(.7);
+      transition: opacity .1s, transform .1s
+    }
+
+    #hitm.on {
+      opacity: 1;
+      transform: rotate(45deg) scale(1)
+    }
+
+    #hitm b {
+      position: absolute;
+      background: #fff;
+      border-radius: 1px;
+      box-shadow: 0 0 6px rgba(255, 255, 255, .8)
+    }
+
+    #hitm b:nth-child(1) {
+      left: 0;
+      top: 15px;
+      width: 12px;
+      height: 3px
+    }
+
+    #hitm b:nth-child(2) {
+      right: 0;
+      top: 15px;
+      width: 12px;
+      height: 3px
+    }
+
+    #hitm b:nth-child(3) {
+      top: 0;
+      left: 15px;
+      width: 3px;
+      height: 12px
+    }
+
+    #hitm b:nth-child(4) {
+      bottom: 0;
+      left: 15px;
+      width: 3px;
+      height: 12px
+    }
+
+    #hitm.crit b {
+      background: var(--am);
+      box-shadow: 0 0 8px rgba(255, 176, 32, .9)
+    }
+
+    /* ammo */
+    .ammo {
+      position: absolute;
+      right: 16px;
+      bottom: 16px;
+      text-align: left;
+      min-width: 128px;
+      border-color: rgba(255, 176, 32, .35)
+    }
+
+    #ammoTxt {
+      font-size: 30px;
+      font-weight: 800;
+      color: var(--am);
+      line-height: 1;
+      font-variant-numeric: tabular-nums
+    }
+
+    #ammoMax {
+      font-size: 15px;
+      color: var(--mu);
+      font-weight: 700
+    }
+
+    .ammo.low #ammoTxt {
+      color: var(--ro)
+    }
+
+    .ammo .hint {
+      display: block;
+      font-size: 10px;
+      color: var(--mu);
+      font-weight: 600;
+      margin-top: 3px
+    }
+
+    .ammo .fire-ico {
+      font-size: 16px;
+      margin-left: 4px
+    }
+
+    #reloadBar {
+      height: 4px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, .1);
+      margin-top: 6px;
+      overflow: hidden;
+      opacity: 0
+    }
+
+    #reloadBar.on {
+      opacity: 1
+    }
+
+    #reloadFill {
+      height: 100%;
+      width: 0;
+      background: var(--am);
+      border-radius: 4px
+    }
+
+    /* banner */
+    #banner {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 22%;
+      text-align: center;
+      opacity: 0;
+      transform: translateY(-8px)
+    }
+
+    #banner.show {
+      animation: bn 2.4s ease forwards
+    }
+
+    @keyframes bn {
+      0% {
+        opacity: 0;
+        transform: translateY(10px) scale(.96)
+      }
+
+      12% {
+        opacity: 1;
+        transform: translateY(0) scale(1)
+      }
+
+      78% {
+        opacity: 1
+      }
+
+      100% {
+        opacity: 0
+      }
+    }
+
+    #bannerTxt {
+      font-size: clamp(26px, 6vw, 44px);
+      font-weight: 800;
+      color: var(--ink);
+      text-shadow: 0 0 24px rgba(18, 214, 160, .7), 0 2px 0 rgba(0, 0, 0, .5)
+    }
+
+    #bannerSub {
+      font-size: clamp(13px, 2.6vw, 17px);
+      color: var(--am);
+      font-weight: 700;
+      margin-top: 4px
+    }
+
+    /* hurt + low hp vignette */
+    #vig {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at center, transparent 48%, rgba(255, 30, 60, .62) 100%);
+      opacity: 0;
+      pointer-events: none
+    }
+
+    #lowhp {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at center, transparent 58%, rgba(255, 30, 60, .38) 100%);
+      opacity: 0;
+      pointer-events: none
+    }
+
+    /* ---------- overlays ---------- */
+    .ov {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: radial-gradient(ellipse at 50% 30%, rgba(18, 214, 160, .12), rgba(7, 11, 20, .86) 62%, rgba(7, 11, 20, .96));
+      z-index: 10;
+      transition: opacity .25s
+    }
+
+    .ov.hide {
+      opacity: 0;
+      pointer-events: none
+    }
+
+    .card {
+      width: 100%;
+      max-width: 520px;
+      background: rgba(12, 26, 34, .84);
+      border: 1px solid rgba(18, 214, 160, .32);
+      border-radius: 22px;
+      padding: 22px 20px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, .6), 0 0 0 1px rgba(255, 176, 32, .05) inset;
+      text-align: center;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px)
+    }
+
+    .card .tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: var(--am);
+      border: 1px solid rgba(255, 176, 32, .45);
+      border-radius: 999px;
+      padding: 3px 10px;
+      margin-bottom: 10px
+    }
+
+    .card h1 {
+      font-size: clamp(28px, 7vw, 40px);
+      font-weight: 800;
+      line-height: 1.15;
+      background: linear-gradient(180deg, #fff, #9ff5e0 55%, #12d6a0);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 16px rgba(18, 214, 160, .45))
+    }
+
+    .card .sub {
+      color: var(--mu);
+      font-size: 14px;
+      margin-top: 6px;
+      line-height: 1.7
+    }
+
+    .keys {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 16px 0 6px;
+      text-align: right
+    }
+
+    .krow {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, .04);
+      border: 1px solid rgba(255, 255, 255, .07);
+      border-radius: 11px;
+      padding: 7px 9px;
+      font-size: 12.5px;
+      color: #cfe9e1
+    }
+
+    kbd {
+      display: inline-block;
+      min-width: 24px;
+      text-align: center;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--ink);
+      background: #16222e;
+      border: 1px solid rgba(18, 214, 160, .32);
+      border-bottom-width: 3px;
+      border-radius: 6px;
+      padding: 2px 6px;
+      white-space: nowrap
+    }
+
+    .btn {
+      margin-top: 14px;
+      width: 100%;
+      border: 0;
+      border-radius: 14px;
+      padding: 14px 18px;
+      font-family: inherit;
+      font-size: 18px;
+      font-weight: 800;
+      color: #04120e;
+      background: linear-gradient(180deg, #5df0c8, #12d6a0 55%, #0aa87c);
+      box-shadow: 0 8px 26px rgba(18, 214, 160, .35), 0 2px 0 #0b7a5d;
+      cursor: pointer;
+      transition: transform .1s
+    }
+
+    .btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 4px 16px rgba(18, 214, 160, .3)
+    }
+
+    .btn.ghost {
+      background: rgba(255, 255, 255, .06);
+      color: var(--ink);
+      border: 1px solid rgba(255, 255, 255, .16);
+      box-shadow: none;
+      font-size: 15px;
+      margin-top: 8px
+    }
+
+    .stats {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin: 16px 0 4px;
+      flex-wrap: wrap
+    }
+
+    .stat {
+      flex: 1;
+      min-width: 100px;
+      background: rgba(255, 255, 255, .04);
+      border: 1px solid rgba(255, 255, 255, .08);
+      border-radius: 14px;
+      padding: 10px 8px
+    }
+
+    .stat .v {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums
+    }
+
+    .stat .l {
+      font-size: 11px;
+      color: var(--mu);
+      font-weight: 700;
+      margin-top: 2px
+    }
+
+    .stat.gold .v {
+      color: var(--am)
+    }
+
+    #ovPause {
+      background: rgba(7, 11, 20, .62);
+      z-index: 9
+    }
+
+    #ovPause .card {
+      max-width: 360px
+    }
+
+    /* ---------- touch controls ---------- */
+    #touch {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      pointer-events: none
+    }
+
+    body.touch #touch.on {
+      display: block
+    }
+
+    #joy {
+      position: absolute;
+      left: 18px;
+      bottom: 24px;
+      width: 132px;
+      height: 132px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, .05);
+      border: 1.5px solid rgba(18, 214, 160, .38);
+      pointer-events: auto;
+      touch-action: none
+    }
+
+    #joyKnob {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 56px;
+      height: 56px;
+      margin: -28px 0 0 -28px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #7ff5d6, #12d6a0 60%, #0aa87c);
+      box-shadow: 0 0 18px rgba(18, 214, 160, .6)
+    }
+
+    #fireBtn {
+      position: absolute;
+      right: 20px;
+      bottom: 30px;
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 93, 115, .75);
+      background: radial-gradient(circle at 35% 30%, rgba(255, 150, 165, .55), rgba(255, 93, 115, .35) 60%, rgba(180, 30, 50, .35));
+      color: #fff;
+      font-size: 32px;
+      pointer-events: auto;
+      touch-action: none;
+      display: flex;
+      align-items: center;
+      justify-content: center
+    }
+
+    #fireBtn:active,
+    #fireBtn.on {
+      background: radial-gradient(circle at 35% 30%, rgba(255, 190, 200, .8), rgba(255, 93, 115, .6) 60%, rgba(180, 30, 50, .5))
+    }
+
+    #reloadBtn {
+      position: absolute;
+      right: 124px;
+      bottom: 42px;
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 176, 32, .6);
+      background: rgba(255, 176, 32, .16);
+      color: var(--am);
+      font-size: 22px;
+      pointer-events: auto;
+      touch-action: none
+    }
+
+    .touch-hint {
+      position: absolute;
+      left: 50%;
+      bottom: 150px;
+      transform: translateX(-50%);
+      font-size: 12px;
+      color: var(--mu);
+      background: rgba(7, 11, 20, .5);
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #banner.show {
+        animation-duration: .01s
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <canvas id="c"></canvas>
+
+  <!-- HUD -->
+  <div id="hud">
+    <div class="hud-top">
+      <div class="pill hp-wrap">
+        <span class="hp-ico">♥</span>
+        <div class="hp-bar" id="hpBar"><i id="hpFill"></i></div>
+        <span id="hpTxt">100</span>
+      </div>
+      <div class="pill wave-chip">🌊 <span>الموجة</span> <span id="waveTxt">1</span></div>
+      <div class="pill score-chip"><span class="lbl">النقاط</span><span id="scoreTxt">0</span></div>
+    </div>
+
+    <div id="cross"><i class="t"></i><i class="b"></i><i class="l"></i><i class="r"></i><i class="d"></i></div>
+    <div id="hitm"><b></b><b></b><b></b><b></b></div>
+
+    <div class="pill ammo" id="ammoWrap">
+      <span id="ammoTxt">30</span><span id="ammoMax">/ 30</span><span class="fire-ico">🔫</span>
+      <span class="hint">اضغط <kbd>R</kbd> لإعادة التلقيم</span>
+      <div id="reloadBar">
+        <div id="reloadFill"></div>
+      </div>
+    </div>
+
+    <div id="banner">
+      <div id="bannerTxt"></div>
+      <div id="bannerSub"></div>
+    </div>
+
+    <div id="lowhp"></div>
+    <div id="vig"></div>
+  </div>
+
+  <!-- Touch controls -->
+  <div id="touch">
+    <div id="joy">
+      <div id="joyKnob"></div>
+    </div>
+    <button id="reloadBtn" type="button">↻</button>
+    <button id="fireBtn" type="button">🔥</button>
+    <div class="touch-hint">اسحب اليمين للنظر · اليسار للحركة</div>
+  </div>
+
+  <!-- Start overlay -->
+  <div class="ov" id="ovStart">
+    <div class="card">
+      <span class="tag">3D SHOOTER · NEON ARENA</span>
+      <h1>نيون سترايك</h1>
+      <p class="sub">ساحة مُغلقة، أمواج من الروبوتات المعادية، وهدف واحد: اصمد أطول فترة ممكنة.</p>
+      <div class="keys">
+        <div class="krow"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> حركة</div>
+        <div class="krow"><kbd>الماوس</kbd> النظر والتصويب</div>
+        <div class="krow"><kbd>زر الفأرة الأيسر</kbd> إطلاق</div>
+        <div class="krow"><kbd>R</kbd> إعادة التلقيم</div>
+        <div class="krow"><kbd>Shift</kbd> عدو سريع</div>
+        <div class="krow"><kbd>Esc</kbd> إيقاف مؤقت</div>
+      </div>
+      <button class="btn" id="shStartBtn" type="button">🎮 ابدأ اللعب</button>
+      <p class="sub" style="font-size:12px;margin-top:10px">على الجوال: عصا يسار للحركة · سحب يمين للنظر · زر 🔥 للإطلاق
+      </p>
+    </div>
+  </div>
+
+  <!-- Pause overlay -->
+  <div class="ov hide" id="ovPause">
+    <div class="card">
+      <span class="tag">PAUSED</span>
+      <h1 style="font-size:30px">⏸ متوقف</h1>
+      <p class="sub">انقر في أي مكان للمتابعة</p>
+    </div>
+  </div>
+
+  <!-- Game over overlay -->
+  <div class="ov hide" id="ovOver">
+    <div class="card">
+      <span class="tag">GAME OVER</span>
+      <h1 style="font-size:32px">💥 لقد سقطت</h1>
+      <div class="stats">
+        <div class="stat gold">
+          <div class="v" id="goScore">0</div>
+          <div class="l">النقاط</div>
+        </div>
+        <div class="stat">
+          <div class="v" id="goWave">1</div>
+          <div class="l">أعلى موجة</div>
+        </div>
+        <div class="stat">
+          <div class="v" id="goKills">0</div>
+          <div class="l">إجمالي الإصابات</div>
+        </div>
+      </div>
+      <button class="btn" id="shAgainBtn" type="button">↻ العب مرة أخرى</button>
+    </div>
+  </div>
+
+  <script src="three.min.js"></script>
+  <script src="shooter3d.js"></script>
+</body>
+
+</html>
