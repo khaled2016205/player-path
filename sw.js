@@ -1,4 +1,4 @@
-var C = "pp-v19";
+var C = "pp-v20";
 var ASSETS = ["./","index.html","data.js","arena.js","arena-games.js","arena-games2.js","arena-games3.js","arena-games4.js","home-merge.js","home-merge.css","arena.css","ultimate11.html","draft11.html","draft-v2.js","gamedata.js","heatzone.html","heatzone-data.js","heatzone-i18n.js","heatzone-game.js","heatzone-games.html","heatzone-games.js","shooter3d.html","shooter3d.js","brick3d.html","brick3d.js","racer3d.html","racer3d.js","games3d.html","games3d.js","bg3d.js","three.min.js","_tm/tm_data.js","_tm/squads_data.js","_tm/squads_classic.js","icon.svg","icon-192.png","icon-512.png","icon-maskable-512.png","apple-touch-icon.png","manifest.webmanifest"];
 self.addEventListener("install", function (e) {
     e.waitUntil(caches.open(C).then(function (c) {

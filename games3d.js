@@ -573,5 +573,148 @@
     return g;
   }
 
-  window.GAMES3D = { memory3d: memory3d, react3d: react3d, wheel3d: wheel3d, goal3d: goal3d, penalty3d: penalty3d, whack3d: whack3d, star3d: star3d, bounce3d: bounce3d, boot: boot };
+  /* ================= 9) تيك تاك تو 3D (4×4×4 ضد الكمبيوتر) ================= */
+  function tictac3d(host, onResult) {
+    // اللوحة 4×4×4 = 64 موضعًا، الفوز بخط 4 متتالية في أي اتجاه (x/y/z وأقطارها)
+    var N = 4, board = [], cells = [], turn = 1, wins = 0, losses = 0, draws = 0, over = false, locked = false;
+    var winsLines = [];
+    (function () {
+      for (var x = 0; x < N; x++) for (var y = 0; y < N; y++) for (var z = 0; z < N; z++) board.push(0);
+      function idx(x, y, z) { return x + y * N + z * N * N; }
+      function addLine(p) {
+        // p: مصفوفة 4 إحداثيات [x,y,z]
+        var ok = true, line = [];
+        for (var k = 0; k < 4; k++) { var c = p[k]; if (c[0] < 0 || c[0] >= N || c[1] < 0 || c[1] >= N || c[2] < 0 || c[2] >= N) { ok = false; break; } line.push(idx(c[0], c[1], c[2])); }
+        if (ok) winsLines.push(line);
+      }
+      var dirs = [];
+      for (var dx = -1; dx <= 1; dx++) for (var dy = -1; dy <= 1; dy++) for (var dz = -1; dz <= 1; dz++) {
+        if (dx === 0 && dy === 0 && dz === 0) continue;
+        if (dx < 0 || (dx === 0 && dy < 0) || (dx === 0 && dy === 0 && dz < 0)) continue;
+        dirs.push([dx, dy, dz]);
+      }
+      for (var x = 0; x < N; x++) for (var y = 0; y < N; y++) for (var z = 0; z < N; z++) for (var d = 0; d < dirs.length; d++) {
+        var dx = dirs[d][0], dy = dirs[d][1], dz = dirs[d][2], line = [], ok = true;
+        for (var k = 0; k < 4; k++) { var nx = x + dx * k, ny = y + dy * k, nz = z + dz * k; if (nx < 0 || nx >= N || ny < 0 || ny >= N || nz < 0 || nz >= N) { ok = false; break; } line.push(idx(nx, ny, nz)); }
+        if (ok) winsLines.push(line);
+      }
+    })();
+    function winLineFor(player) {
+      for (var i = 0; i < winsLines.length; i++) { var l = winsLines[i]; if (board[l[0]] === player && board[l[1]] === player && board[l[2]] === player && board[l[3]] === player) return l; }
+      return null;
+    }
+    var ray = new T.Raycaster(), ndc = new T.Vector2();
+    var _reset = null, _pick = null;
+    var g = boot(host, function (api) {
+      api.camera.position.set(5.6, 5.0, 6.4); api.camera.lookAt(0, 0, 0);
+      // إطار اللوحة: نقاط صفراء باهتة للخلايا الفارغة
+      var emptyMat = new T.MeshBasicMaterial({ color: 0x2c4a5e });
+      var xMat = new T.MeshBasicMaterial({ color: 0x4c8dff });
+      var oMat = new T.MeshBasicMaterial({ color: 0xff5470 });
+      var winMat = new T.MeshBasicMaterial({ color: 0xffc94d });
+      var sphereGeo = new T.SphereGeometry(0.34, 18, 14);
+      var cubeGeo = new T.BoxGeometry(0.52, 0.52, 0.52);
+      var spread = 1.25;
+      for (var x = 0; x < N; x++) for (var y = 0; y < N; y++) for (var z = 0; z < N; z++) {
+        var px = (x - 1.5) * spread, py = (y - 1.5) * spread, pz = (z - 1.5) * spread;
+        var dot = new T.Mesh(sphereGeo, emptyMat.clone()); dot.position.set(px, py, pz); dot.scale.setScalar(0.7); dot.visible = false;
+        var pxMesh = new T.Mesh(sphereGeo, xMat.clone()); pxMesh.position.set(px, py, pz); pxMesh.visible = false;
+        var poMesh = new T.Mesh(cubeGeo, oMat.clone()); poMesh.position.set(px, py, pz); poMesh.visible = false;
+        api.scene.add(dot); api.scene.add(pxMesh); api.scene.add(poMesh);
+        cells.push({ i: x + y * N + z * N * N, x: px, y: py, z: pz, dot: dot, px: pxMesh, po: poMesh, mark: 0 });
+      }
+      // شبكة إرشادية شفافة للطبقات
+      var box = new T.Mesh(new T.BoxGeometry(4.1, 4.1, 4.1), new T.MeshBasicMaterial({ color: 0x00e5a0, transparent: true, opacity: 0.16, wireframe: true })); api.scene.add(box);
+      // هالة إرشادية
+      api.camera.lookAt(0, 0, 0);
+      var hoverCell = null;
+      var HOVER_HEX = 0x00e5a0, EMPTY_HEX = 0x2c4a5e;
+      function setHover(c) {
+        if (hoverCell === c) return;
+        if (hoverCell) hoverCell.dot.material.color.setHex(EMPTY_HEX);
+        hoverCell = c;
+        if (hoverCell) hoverCell.dot.material.color.setHex(HOVER_HEX);
+      }
+      function updateVisuals() {
+        for (var k = 0; k < cells.length; k++) {
+          var c = cells[k], b = board[c.i];
+          c.dot.visible = b === 0; c.px.visible = b === 1; c.po.visible = b === 2;
+        }
+      }
+      updateVisuals();
+      function reset() { for (var k = 0; k < board.length; k++) board[k] = 0; over = false; locked = false; turn = 1; if (hoverCell) hoverCell.dot.material.color.setHex(EMPTY_HEX); hoverCell = null; for (var j = 0; j < cells.length; j++) { var c = cells[j]; c.dot.visible = true; c.px.visible = false; c.po.visible = false; c.px.material.color.setHex(0x4c8dff); c.po.material.color.setHex(0xff5470); c.mark = -1; } }
+      function pick(ci) {
+        if (over || locked || board[ci] !== 0) return;
+        board[ci] = 1; updateVisuals();
+        var w = winLineFor(1);
+        if (w) { over = true; wins++; if (onResult) onResult({ result: 'win', wins: wins, losses: losses, draws: draws }); highlight(w); return; }
+        if (board.indexOf(0) < 0) { over = true; draws++; if (onResult) onResult({ result: 'draw', wins: wins, losses: losses, draws: draws }); return; }
+        locked = true; turn = 2;
+        setTimeout(function () {
+          if (!g.alive || over) { locked = false; return; }
+          var mv = aiMove();
+          if (mv >= 0) {
+            board[mv] = 2; updateVisuals();
+            var w2 = winLineFor(2);
+            if (w2) { over = true; losses++; highlight(w2); if (onResult) onResult({ result: 'loss', wins: wins, losses: losses, draws: draws }); locked = false; return; }
+            if (board.indexOf(0) < 0) { over = true; draws++; if (onResult) onResult({ result: 'draw', wins: wins, losses: losses, draws: draws }); locked = false; return; }
+          }
+          turn = 1; locked = false;
+        }, 320);
+      }
+      function highlight(line) {
+        for (var k = 0; k < line.length; k++) {
+          var c = cells[line[k]];
+          c.mark = c.i;
+          (c.px.visible ? c.px : c.po).material.color.setHex(0xffc94d);
+        }
+      }
+      function aiMove() {
+        if (onResult) onResult({ thinking: true });
+        // 1) افوز إن أمكن  2) اصدّ فوزًا للاعب  3) الوسط  4) عشوائي
+        var k, l, empty;
+        for (k = 0; k < winsLines.length; k++) { l = winsLines[k]; var cnt = 0, e = -1; for (var j = 0; j < 4; j++) { var b = board[l[j]]; if (b === 2) cnt++; else if (b === 0) e = l[j]; } if (cnt === 3 && e >= 0) return e; }
+        for (k = 0; k < winsLines.length; k++) { l = winsLines[k]; var cnt2 = 0, e2 = -1; for (var j2 = 0; j2 < 4; j2++) { var b2 = board[l[j2]]; if (b2 === 1) cnt2++; else if (b2 === 0) e2 = l[j2]; } if (cnt2 === 3 && e2 >= 0) return e2; }
+        var mid = Math.floor(cells.length / 2);
+        if (board[mid] === 0) return mid;
+        var opts = [];
+        for (k = 0; k < board.length; k++) if (board[k] === 0) opts.push(k);
+        if (!opts.length) return -1;
+        return opts[Math.floor(Math.random() * opts.length)];
+      }
+      _reset = reset; _pick = pick;
+      return {
+        update: function (dt, t) {
+          api.scene.rotation.y = Math.sin(t * 0.25) * 0.02;
+        },
+        pointer: function (nx, ny) {
+          if (over || locked) return;
+          ndc.set(nx, ny); ray.setFromCamera(ndc, api.camera);
+          var meshes = cells.map(function (c) { return c.dot; });
+          var hits = ray.intersectObjects(meshes, false);
+          if (hits.length) {
+            var obj = hits[0].object;
+            for (var k = 0; k < cells.length; k++) if (cells[k].dot === obj) { setHover(null); pick(cells[k].i); break; }
+          }
+        },
+        hover: function (nx, ny) {
+          if (over || locked) return;
+          ndc.set(nx, ny); ray.setFromCamera(ndc, api.camera);
+          var meshes = [];
+          for (var k = 0; k < cells.length; k++) if (board[cells[k].i] === 0) meshes.push(cells[k].dot);
+          var hits = meshes.length ? ray.intersectObjects(meshes, false) : [];
+          if (!hits.length) { setHover(null); return; }
+          var obj = hits[0].object;
+          for (var k2 = 0; k2 < cells.length; k2++) if (cells[k2].dot === obj) { setHover(cells[k2]); break; }
+        },
+        state: function () { return { wins: wins, losses: losses, draws: draws, over: over, turn: turn, filled: board.filter(function (b) { return b !== 0; }).length }; }
+      };
+    });
+    if (!g) return null;
+    g.reset = function () { if (_reset) _reset(); };
+    g.pick = function (i) { if (_pick) _pick(i); };
+    return g;
+  }
+
+  window.GAMES3D = { memory3d: memory3d, react3d: react3d, wheel3d: wheel3d, goal3d: goal3d, penalty3d: penalty3d, whack3d: whack3d, star3d: star3d, bounce3d: bounce3d, tictac3d: tictac3d, boot: boot };
 })();

@@ -293,7 +293,8 @@
         { id: "penalty", ico: "🥅", t: "ركلات الجزاء 3D", d: "اضغط على زاوية المرمى لتسكن الكرة — 5 ركلات في مواجهة حارس متحرك", hint: "اضغط زاوية مختلفة كل ركلة — الحارس يتحرك يمينًا ويسارًا. الهدف: 5 أهداف من 5 ركلات." },
         { id: "whack", ico: "🔨", t: "ضرب الخلد 3D", d: "اخرج الخُلد من الحفر واضربه قبل أن يهرب — 45 ثانية", hint: "انقر فوق رأس الخلد عندما يظهر من الحفرة. كل ضربة نقطة — راقب الوقت." },
         { id: "star", ico: "🌟", t: "صائد النجم 3D", d: "اجمع النجوم الذهبية المتساقطة وتجنّب القنابل — 30 ثانية", hint: "انقر على النجوم الذهبية المتساقطة. القنابل الحمراء تُخسرك روحًا — لديك 3 أرواح." },
-        { id: "bounce", ico: "🏓", t: "حارس الملعب 3D", d: "حرّك اللوح بالفأرة لأصداد الكرة دون أن تسقط", hint: "حرّك الفأرة يمينًا ويسارًا لتحريك اللوح — كل صدّ نقطة. لا تدع الكرة تسقط!" }
+        { id: "bounce", ico: "🏓", t: "حارس الملعب 3D", d: "حرّك اللوح بالفأرة لأصداد الكرة دون أن تسقط", hint: "حرّك الفأرة يمينًا ويسارًا لتحريك اللوح — كل صدّ نقطة. لا تدع الكرة تسقط!" },
+        { id: "tictac", ico: "🧩", t: "تيك تاك تو 3D", d: "لوحة 4×4×4 ثلاثية الأبعاد ضد الكمبيوتر — اصنع خطًا من 4", hint: "انقر أي نقطة فاضية لوضع كرتك (كرة سماوية). اكسب إن صنعت خطًا من 4 كرات متتالية في أي اتجاه — والكمبيوتر يحرك مكعباته الحمراء بذكاء." }
       ];
       $("grid").innerHTML = DEFS.map(function (g) { return '<button class="card" data-g="' + g.id + '" type="button"><span class="ico">' + g.ico + '</span><b>' + g.t + '</b><small>' + g.d + '</small></button>' }).join("");
       var cur = null, curDef = null, stats = {};
@@ -357,6 +358,17 @@
           $("vbest").textContent = "🏅 الأفضل: " + (best("bounce", null) || 0) + " صدّة";
           cur = GAMES3D.bounce3d($("host"), function (r) { if (r.end) { var b = best("bounce", r.score); $("s3").textContent = b; $("vbest").textContent = "🏅 الأفضل: " + b + " صدّة"; toast("انتهت الأرواح! نقاطك: " + r.score); return; } $("s1").textContent = r.score; });
           var bti = setInterval(function () { if (!cur || !cur.alive) { clearInterval(bti); return; } var st = cur.state(); $("s1").textContent = st.score; $("s2").textContent = "❤".repeat(Math.max(0, st.lives)) || "💔"; $("s3").textContent = best("bounce", null); if (!st.running) clearInterval(bti); }, 250);
+        } else if (d.id === "tictac") {
+          S.innerHTML = '<div class="stat"><span>فوز</span><b id="s1">0</b></div><div class="stat"><span>خسارة</span><b id="s2">0</b></div><div class="stat"><span>تعادل</span><b id="s3">0</b></div>';
+          $("vbest").textContent = "🧩 4×4×4";
+          cur = GAMES3D.tictac3d($("host"), function (r) {
+            if (r.thinking) return;
+            var st = cur && cur.state ? cur.state() : r;
+            if (st.wins != null) { $("s1").textContent = st.wins; $("s2").textContent = st.losses; $("s3").textContent = st.draws; }
+            if (r.result === "win") toast("فزت! صنعت خط الأربعة 🎉");
+            else if (r.result === "loss") toast("خسرت هذه الجولة — الكمبيوتر صنع خطه 🙁");
+            else if (r.result === "draw") toast("تعادل! اللوحة امتلأت");
+          });
         }
         $("restart").textContent = "↻ إعادة اللعب"; $("restart").onclick = function () { start(curDef) };
       }
