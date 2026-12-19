@@ -80,6 +80,10 @@
     raf = requestAnimationFrame(frame);
     return {
       alive: true,
+      scene: scene,
+      camera: camera,
+      renderer: renderer,
+      canvas: canvas,
       makeCamera: function () { return camera; },
       resize: function () { resize(); },
       dispose: function () { api.alive = false; cancelAnimationFrame(raf); window.removeEventListener("resize", resize); dispose(scene); renderer.dispose(); if (canvas.parentNode) canvas.parentNode.removeChild(canvas); },
@@ -333,5 +337,241 @@
     return g;
   }
 
-  window.GAMES3D = { memory3d: memory3d, react3d: react3d, wheel3d: wheel3d, goal3d: goal3d, boot: boot };
+  /* ================= 5) ركلات الجزاء 3D ================= */
+  function penalty3d(host, onResult) {
+    var shots = 0, goals = 0, best = 0, flying = false, done = false;
+    var ball, vel = new T.Vector3(), keeper, kMat, tGoal;
+    var g = boot(host, function (api) {
+      api.camera.position.set(0, 3.4, 9.2); api.camera.lookAt(0, 1.2, -4);
+      var grass = new T.Mesh(new T.PlaneGeometry(40, 40), new T.MeshStandardMaterial({ color: 0x0c2a1a, roughness: 0.9, metalness: 0.1, emissive: 0x05200f, emissiveIntensity: 0.5 }));
+      grass.rotation.x = -Math.PI / 2; api.scene.add(grass);
+      var spot = new T.Mesh(new T.CircleGeometry(0.32, 24), new T.MeshBasicMaterial({ color: 0xe8f5f1 })); spot.rotation.x = -Math.PI / 2; spot.position.set(0, 0.02, 4.4); api.scene.add(spot);
+      var line = new T.Mesh(new T.PlaneGeometry(9, 0.08), new T.MeshBasicMaterial({ color: 0x00e5a0 })); line.rotation.x = -Math.PI / 2; line.position.set(0, 0.015, -4.2); api.scene.add(line);
+      // المرمى
+      var white = new T.MeshBasicMaterial({ color: 0xffffff });
+      var pL = new T.Mesh(new T.CylinderGeometry(0.09, 0.09, 2.8, 12), white); pL.position.set(-2.6, 1.4, -6); api.scene.add(pL);
+      var pR = pL.clone(); pR.position.x = 2.6; api.scene.add(pR);
+      var bar = new T.Mesh(new T.CylinderGeometry(0.09, 0.09, 5.2, 12), white); bar.rotation.z = Math.PI / 2; bar.position.set(0, 2.8, -6); api.scene.add(bar);
+      var net = new T.Mesh(new T.BoxGeometry(5.2, 2.8, 1.6), new T.MeshBasicMaterial({ color: 0x00e5a0, transparent: true, opacity: 0.22, wireframe: true })); net.position.set(0, 1.4, -6.8); api.scene.add(net);
+      // الحارس
+      kMat = new T.MeshStandardMaterial({ color: 0xffc94d, roughness: 0.4, metalness: 0.3, emissive: 0xffc94d, emissiveIntensity: 0.4 });
+      keeper = new T.Group();
+      var kb = new T.Mesh(new T.BoxGeometry(1.0, 1.8, 0.45), kMat); kb.position.y = 0.9; keeper.add(kb);
+      var kh = new T.Mesh(new T.SphereGeometry(0.3, 16, 12), kMat); kh.position.y = 2.0; keeper.add(kh);
+      keeper.position.set(0, 0, -5.6); api.scene.add(keeper);
+      // الكرة
+      ball = new T.Mesh(new T.IcosahedronGeometry(0.42, 1), new T.MeshStandardMaterial({ color: 0xf2fff9, roughness: 0.3, metalness: 0.1, emissive: 0x2a5a4a, emissiveIntensity: 0.6, flatShading: true }));
+      ball.position.set(0, 0.42, 4.4); api.scene.add(ball);
+      var halo = new T.Sprite(new T.SpriteMaterial({ map: glowTex(), color: 0x00e5a0, transparent: true, opacity: 0.5, blending: T.AdditiveBlending, depthWrite: false })); halo.scale.set(2.2, 2.2, 1); ball.add(halo);
+      var gx = 0;
+      return {
+        update: function (dt, t) {
+          gx = Math.sin(t * 2.1) * 1.8; keeper.position.x = gx; kMat.emissiveIntensity = 0.4 + 0.2 * Math.sin(t * 6);
+          if (flying) {
+            vel.y -= 9.8 * dt; ball.position.addScaledVector(vel, dt); ball.rotation.x += dt * 11; ball.rotation.z += dt * 7;
+            if (ball.position.z <= -5.3) {
+              var saved = Math.abs(ball.position.x - gx) < 0.8 && ball.position.y < 2.2;
+              var scored = !saved && ball.position.y < 2.8 && Math.abs(ball.position.x) < 2.6;
+              flying = false; shots++; if (scored) goals++;
+              if (goals > best) best = goals;
+              if (onResult) onResult({ scored: scored, saved: saved, goals: goals, shots: shots, best: best });
+              if (done) return;
+              setTimeout(function () { if (!g.alive) return; ball.position.set(0, 0.42, 4.4); vel.set(0, 0, 0); flying = false; }, 700);
+            } else if (ball.position.y < 0.42 && ball.position.z < 4.2) { ball.position.y = 0.42; vel.y = Math.abs(vel.y) * 0.4; vel.x *= 0.8; vel.z *= 0.8; }
+          } else if (!flying && ball.position.z > 3) ball.position.y = 0.42 + Math.sin(t * 2.5) * 0.05;
+        },
+        pointer: function (nx, ny) {
+          if (flying || done) return;
+          flying = true;
+          var tx = clamp(nx * 3.4, -3.2, 3.2), ty = clamp(ny * 2.2 + 1.4, 0.5, 3.2);
+          var z = 4.4 - (-5.3); // 9.7
+          var tt = z / 13;
+          vel.set((tx - ball.position.x) / tt, (ty - 0.42) / tt + 0.5 * 9.8 * tt, -13);
+        },
+        state: function () { return { goals: goals, shots: shots, flying: flying, best: best }; }
+      };
+    });
+    if (!g) return null;
+    g.end = function () { done = true; };
+    return g;
+  }
+
+  /* ================= 6) ضرب الخلد 3D ================= */
+  function whack3d(host, onResult) {
+    var moles = [], score = 0, timeLeft = 45, running = false, t0 = 0, raf = null;
+    var ray = new T.Raycaster(), ndc = new T.Vector2();
+    var holeMat = new T.MeshStandardMaterial({ color: 0x1b2a22, roughness: 0.8, metalness: 0.1 });
+    var g = boot(host, function (api) {
+      api.camera.position.set(0, 6.8, 8.4); api.camera.lookAt(0, 0.4, 0);
+      var grass = new T.Mesh(new T.PlaneGeometry(40, 40), new T.MeshStandardMaterial({ color: 0x0c2a1a, roughness: 0.95, metalness: 0.1, emissive: 0x05200f, emissiveIntensity: 0.45 }));
+      grass.rotation.x = -Math.PI / 2; api.scene.add(grass);
+      var holeGeo = new T.CylinderGeometry(0.62, 0.66, 0.2, 28);
+      var headMat = new T.MeshStandardMaterial({ color: 0x8b5a2b, roughness: 0.5, metalness: 0.2, emissive: 0x3a2408, emissiveIntensity: 0.5 });
+      var hatMat = new T.MeshStandardMaterial({ color: 0xffc94d, roughness: 0.35, metalness: 0.4, emissive: 0xffc94d, emissiveIntensity: 0.5 });
+      for (var r = 0; r < 3; r++) for (var c = 0; c < 3; c++) {
+        var x = (c - 1) * 2.2, z = (r - 1) * 2.2;
+        var hole = new T.Mesh(holeGeo, holeMat); hole.position.set(x, 0.1, z); api.scene.add(hole);
+        var grp = new T.Group();
+        var head = new T.Mesh(new T.SphereGeometry(0.52, 20, 16), headMat); head.position.y = 0.5; grp.add(head);
+        var hat = new T.Mesh(new T.ConeGeometry(0.42, 0.45, 18), hatMat); hat.position.y = 1.02; grp.add(hat);
+        grp.position.set(x, -1.2, z); grp.visible = true; // مخفي تحت العشب، يظهر عند رفع target
+        grp.userData = { r: r, c: c, y: -1.2, target: -1.2, up: 0, alive: false, hit: 0, timer: 0 };
+        api.scene.add(grp);
+        moles.push(grp);
+      }
+      return {
+        update: function (dt) {
+          if (!running) return;
+          var el = (performance.now() - t0) / 1000;
+          timeLeft = Math.max(0, 45 - el);
+          if (timeLeft <= 0) { running = false; if (onResult) onResult({ end: true, score: score }); return; }
+          for (var k = 0; k < moles.length; k++) {
+            var m = moles[k], u = m.userData;
+            u.y += (u.target - u.y) * Math.min(1, dt * 12);
+            m.position.y = u.y;
+            if (u.alive) {
+              u.timer -= dt;
+              if (u.timer <= 0) { u.alive = false; u.target = -1.2; u.up = 0; }
+            } else if (u.up < 2.2) {
+              u.up += dt;
+              if (u.up > 0.25 && Math.random() < 0.03) { u.alive = true; u.target = 0.05; u.timer = 1.2 + Math.random() * 0.9; }
+            }
+            if (u.hit > 0) { var ph = u.hit; u.hit -= dt; m.rotation.z = Math.max(0, ph) * 3; if (u.hit <= 0) { u.hit = 0; m.rotation.z = 0; } }
+          }
+        },
+        pointer: function (nx, ny) {
+          if (!running) return;
+          ndc.set(nx, ny); ray.setFromCamera(ndc, api.camera);
+          var hits = ray.intersectObjects(moles, true);
+          if (!hits.length) return;
+          var grp = hits[0].object; while (grp.parent && moles.indexOf(grp) < 0) grp = grp.parent;
+          var u = grp.userData;
+          if (u.alive) { u.alive = false; u.target = -1.2; u.up = 0; u.hit = 0.25; score++; addPop(hits[0].point); if (onResult) onResult({ score: score, left: timeLeft }); }
+        },
+        state: function () { return { score: score, left: Math.ceil(timeLeft), running: running }; }
+      };
+    });
+    if (!g) return null;
+    var pops = [];
+    function addPop(p) {
+      var s = new T.Sprite(new T.SpriteMaterial({ map: glowTex(), color: 0xffc94d, transparent: true, opacity: 0.9, blending: T.AdditiveBlending, depthWrite: false }));
+      s.position.copy(p); s.scale.setScalar(0.6);
+      g.scene.add(s); pops.push({ s: s, t: 0 });
+      setTimeout(function () { if (s.parent) s.parent.remove(s); }, 350);
+    }
+    g.start = function () { score = 0; timeLeft = 45; running = true; t0 = performance.now(); };
+    g.start();
+    g.moles = function () { return moles.map(function (m) { return { x: +m.position.x.toFixed(2), y: +m.position.y.toFixed(2), z: +m.position.z.toFixed(2), alive: m.userData.alive }; }); };
+    return g;
+  }
+
+  /* ================= 7) صائد النجم 3D (انقر النجوم الذهبية وتجنب القنابل) ================= */
+  function star3d(host, onResult) {
+    var stars = [], score = 0, lives = 3, time = 30, running = false, t0 = 0, best = 0;
+    var ray = new T.Raycaster(), ndc = new T.Vector2();
+    var g = boot(host, function (api) {
+      api.camera.position.set(0, 0.5, 10); api.camera.lookAt(0, 0, 0);
+      var starMat = new T.MeshStandardMaterial({ color: 0xffc94d, roughness: 0.3, metalness: 0.5, emissive: 0xffc94d, emissiveIntensity: 0.9 });
+      var bombMat = new T.MeshStandardMaterial({ color: 0xff5470, roughness: 0.4, metalness: 0.4, emissive: 0xff5470, emissiveIntensity: 0.8 });
+      var spawnT = 0;
+      return {
+        update: function (dt, t) {
+          if (!running) return;
+          time -= dt; if (time <= 0) { running = false; if (onResult) onResult({ end: true, score: score, best: best }); return; }
+          spawnT -= dt;
+          if (spawnT <= 0) {
+            spawnT = Math.max(0.35, 0.85 - (30 - time) * 0.012);
+            var bomb = Math.random() < 0.3;
+            var mesh = new T.Mesh(bomb ? new T.IcosahedronGeometry(0.5, 1) : new T.OctahedronGeometry(0.5, 0), bomb ? bombMat.clone() : starMat.clone());
+            mesh.position.set((Math.random() - 0.5) * 7.5, 3.6, 0);
+            mesh.userData = { bomb: bomb, life: 6, sp: 1.4 + Math.random() * 1.4, ph: Math.random() * 6 };
+            api.scene.add(mesh); stars.push(mesh);
+          }
+          for (var i = stars.length - 1; i >= 0; i--) {
+            var s = stars[i], u = s.userData;
+            s.position.y -= u.sp * dt; s.rotation.y += dt * 2; s.rotation.x += dt * 1.3; u.life -= dt;
+            var scale = 1 + 0.08 * Math.sin(t * 6 + u.ph); s.scale.setScalar(scale);
+            if (u.life <= 0 || s.position.y < -3.2) { api.scene.remove(s); stars.splice(i, 1); }
+          }
+        },
+        pointer: function (nx, ny) {
+          if (!running) return;
+          ndc.set(nx, ny); ray.setFromCamera(ndc, api.camera);
+          var hits = ray.intersectObjects(stars, false);
+          if (!hits.length) return;
+          var m = hits[0].object, u = m.userData;
+          api.scene.remove(m); stars.splice(stars.indexOf(m), 1);
+          if (u.bomb) { lives--; if (lives <= 0) { running = false; if (onResult) onResult({ end: true, score: score, best: best, lost: true }); } }
+          else score++;
+          if (onResult) onResult({ hit: true, score: score, lives: lives, time: time });
+        },
+        state: function () { return { score: score, lives: lives, time: Math.ceil(time), running: running, best: best }; }
+      };
+    });
+    if (!g) return null;
+    g.start = function () { score = 0; lives = 3; time = 30; running = true; for (var i = stars.length - 1; i >= 0; i--) g.scene.remove(stars[i]); stars.length = 0; };
+    g.start();
+    g.stars = function () { return stars.map(function (s) { return { x: +s.position.x.toFixed(2), y: +s.position.y.toFixed(2), bomb: s.userData.bomb }; }); };
+    return g;
+  }
+
+  /* ================= 8) حارس الملعب 3D (أوقف الكرات بـ«المنصة») ================= */
+  function bounce3d(host, onResult) {
+    var paddle, ball, vel = new T.Vector3(), score = 0, lives = 3, best = 0, dead = false;
+    var targetX = 0, px = 0, running = false, t0 = 0;
+    var g = boot(host, function (api) {
+      api.camera.position.set(0, 1.6, 8.6); api.camera.lookAt(0, 1.4, 0);
+      var grass = new T.Mesh(new T.PlaneGeometry(40, 40), new T.MeshStandardMaterial({ color: 0x0c2a1a, roughness: 0.95, metalness: 0.1, emissive: 0x05200f, emissiveIntensity: 0.45 })); grass.rotation.x = -Math.PI / 2; grass.position.y = -1.6; api.scene.add(grass);
+      // الجدار الخلفي
+      var wall = new T.Mesh(new T.BoxGeometry(10.6, 6, 0.5), new T.MeshStandardMaterial({ color: 0x16283a, roughness: 0.6, metalness: 0.3, emissive: 0x0a3a4a, emissiveIntensity: 0.5 })); wall.position.set(0, 1.4, -3.6); api.scene.add(wall);
+      // الطوب الملون
+      var cols = [0x00e5a0, 0x4c8dff, 0xffc94d, 0xff5470];
+      for (var i = 0; i < 12; i++) {
+        var b = new T.Mesh(new T.BoxGeometry(1.4, 0.5, 0.5), new T.MeshStandardMaterial({ color: cols[i % 4], roughness: 0.35, metalness: 0.5, emissive: cols[i % 4], emissiveIntensity: 0.65 }));
+        b.position.set((i % 4 - 1.5) * 1.6, 3.9 - Math.floor(i / 4) * 0.7, -3.0); api.scene.add(b);
+      }
+      // المنصة (اللوح) — في مستوى اللعب نفسه z=3.4
+      var pm = new T.MeshStandardMaterial({ color: 0x0f3a33, roughness: 0.4, metalness: 0.6, emissive: 0x00e5a0, emissiveIntensity: 0.6 });
+      paddle = new T.Mesh(new T.BoxGeometry(2.6, 0.35, 0.7), pm); paddle.position.set(0, -0.4, 3.4); api.scene.add(paddle);
+      var glow = new T.Mesh(new T.BoxGeometry(2.2, 0.08, 0.74), new T.MeshBasicMaterial({ color: 0x00e5a0 })); glow.position.set(0, 0.2, 0); paddle.add(glow);
+      // الكرة — تتحرك في المستوى x/y عند z=3.4 (واجهة اللاعب) مثل بونغ
+      var BZ = 3.4;
+      ball = new T.Mesh(new T.SphereGeometry(0.32, 20, 14), new T.MeshStandardMaterial({ color: 0xf2fff9, roughness: 0.25, metalness: 0.2, emissive: 0x33cfa8, emissiveIntensity: 0.8 })); api.scene.add(ball);
+      var halo = new T.Sprite(new T.SpriteMaterial({ map: glowTex(), color: 0x00e5a0, transparent: true, opacity: 0.5, blending: T.AdditiveBlending, depthWrite: false })); halo.scale.set(1.8, 1.8, 1); ball.add(halo);
+      function resetBall() { ball.position.set(px, -0.25, BZ); vel.set((Math.random() - 0.5) * 6, 5.2, 0); }
+      resetBall();
+      return {
+        update: function (dt, t) {
+          if (!running) return;
+          px += (targetX - px) * Math.min(1, dt * 14); paddle.position.x = px;
+          ball.position.x += vel.x * dt; ball.position.y += vel.y * dt; ball.position.z = BZ;
+          ball.rotation.x += dt * 6;
+          if (ball.position.x < -4.6) { ball.position.x = -4.6; vel.x = Math.abs(vel.x); }
+          if (ball.position.x > 4.6) { ball.position.x = 4.6; vel.x = -Math.abs(vel.x); }
+          // السقف: الكرة ترتد عنه
+          if (ball.position.y > 4.4) { ball.position.y = 4.4; vel.y = -Math.abs(vel.y); }
+          // الصدّ عن المنصة
+          if (vel.y < 0 && ball.position.y - 0.32 <= paddle.position.y + 0.2 && ball.position.y > paddle.position.y - 0.3 && Math.abs(ball.position.x - px) < 1.55) {
+            ball.position.y = paddle.position.y + 0.55;
+            var rel = clamp((ball.position.x - px) / 1.3, -1, 1);
+            var sp = Math.sqrt(vel.x * vel.x + vel.y * vel.y) * 1.03;
+            var ang = rel * 1.0;
+            vel.x = Math.sin(ang) * sp; vel.y = Math.cos(ang) * sp;
+            score++;
+            if (onResult) onResult({ hit: true, score: score });
+          }
+          if (ball.position.y < -1.8) { lives--; if (lives <= 0) { running = false; if (onResult) onResult({ end: true, score: score, best: best, lost: true }); } else resetBall(); }
+        },
+        hover: function (nx) { targetX = clamp(nx * 4.2, -3.4, 3.4); },
+        pointer: function (nx) { targetX = clamp(nx * 4.2, -3.4, 3.4); },
+        state: function () { return { score: score, lives: lives, running: running, best: best }; }
+      };
+    });
+    if (!g) return null;
+    g.start = function () { score = 0; lives = 3; running = true; px = 0; targetX = 0; ball.position.set(0, -0.25, 3.4); vel.set((Math.random() - 0.5) * 6, 5.2, 0); };
+    g.start();
+    return g;
+  }
+
+  window.GAMES3D = { memory3d: memory3d, react3d: react3d, wheel3d: wheel3d, goal3d: goal3d, penalty3d: penalty3d, whack3d: whack3d, star3d: star3d, bounce3d: bounce3d, boot: boot };
 })();

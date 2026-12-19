@@ -289,7 +289,11 @@
         { id: "memory", ico: "🃏", t: "الذاكرة 3D", d: "اقلب بطاقتين ثلاثيتي الأبعاد وطابق الأزواج بأقل محاولات", hint: "انقر البطاقات الثلاثية — تتطابق فتنقلب. الهدف: كل الأزواج الثمانية." },
         { id: "react", ico: "⚡", t: "سرعة البديهة 3D", d: "اضغط القرص فور تحوّل حلقته للأخضر — قِس رد فعلك بالملي ثانية", hint: "اضغط القرص. انتظر تحوّل الحلقة إلى الأخضر ثم اضغط فورًا. الضغط المبكر يعيد الإعداد." },
         { id: "wheel", ico: "🎡", t: "عجلة التحديات 3D", d: "عجلة دوّارة ثلاثية الأبعاد — المؤشر يختار تحدّيك", hint: "اضغط «أدر العجلة» وشاهدها تدور ثلاثية الأبعاد حتى يستقر المؤشر الكهرماني." },
-        { id: "goal", ico: "⚽", t: "فرصة الهدف 3D", d: "سدد الكرة نحو المرمى وتجاوز الحارس — انقر على الزاوية الصحيحة", hint: "انقر في أي مكان داخل الملعب لتسدد الكرة نحو تلك النقطة. تجاوز الحارس تسجّل هدفًا!" }
+        { id: "goal", ico: "⚽", t: "فرصة الهدف 3D", d: "سدد الكرة نحو المرمى وتجاوز الحارس — انقر على الزاوية الصحيحة", hint: "انقر في أي مكان داخل الملعب لتسدد الكرة نحو تلك النقطة. تجاوز الحارس تسجّل هدفًا!" },
+        { id: "penalty", ico: "🥅", t: "ركلات الجزاء 3D", d: "اضغط على زاوية المرمى لتسكن الكرة — 5 ركلات في مواجهة حارس متحرك", hint: "اضغط زاوية مختلفة كل ركلة — الحارس يتحرك يمينًا ويسارًا. الهدف: 5 أهداف من 5 ركلات." },
+        { id: "whack", ico: "🔨", t: "ضرب الخلد 3D", d: "اخرج الخُلد من الحفر واضربه قبل أن يهرب — 45 ثانية", hint: "انقر فوق رأس الخلد عندما يظهر من الحفرة. كل ضربة نقطة — راقب الوقت." },
+        { id: "star", ico: "🌟", t: "صائد النجم 3D", d: "اجمع النجوم الذهبية المتساقطة وتجنّب القنابل — 30 ثانية", hint: "انقر على النجوم الذهبية المتساقطة. القنابل الحمراء تُخسرك روحًا — لديك 3 أرواح." },
+        { id: "bounce", ico: "🏓", t: "حارس الملعب 3D", d: "حرّك اللوح بالفأرة لأصداد الكرة دون أن تسقط", hint: "حرّك الفأرة يمينًا ويسارًا لتحريك اللوح — كل صدّ نقطة. لا تدع الكرة تسقط!" }
       ];
       $("grid").innerHTML = DEFS.map(function (g) { return '<button class="card" data-g="' + g.id + '" type="button"><span class="ico">' + g.ico + '</span><b>' + g.t + '</b><small>' + g.d + '</small></button>' }).join("");
       var cur = null, curDef = null, stats = {};
@@ -334,6 +338,25 @@
           S.innerHTML = '<div class="stat"><span>الأهداف</span><b id="s1">0</b></div><div class="stat"><span>التسديدات</span><b id="s2">0</b></div><div class="stat"><span>الأفضل</span><b id="s3">' + (best("goal", null) || 0) + '</b></div>';
           $("vbest").textContent = "🏅 الأفضل: " + (best("goal", null) || 0) + " هدف";
           cur = GAMES3D.goal3d($("host"), function (r) { $("s1").textContent = r.goals; $("s2").textContent = r.shots; var b = best("goal", r.goals); $("s3").textContent = b; $("vbest").textContent = "🏅 الأفضل: " + b + " هدف" });
+        } else if (d.id === "penalty") {
+          S.innerHTML = '<div class="stat"><span>الأهداف</span><b id="s1">0</b></div><div class="stat"><span>الركلات</span><b id="s2">0</b></div><div class="stat"><span>الأفضل</span><b id="s3">' + (best("penalty", null) || 0) + '</b></div>';
+          $("vbest").textContent = "🏅 الأفضل: " + (best("penalty", null) || 0) + " هدف";
+          cur = GAMES3D.penalty3d($("host"), function (r) { $("s1").textContent = r.goals; $("s2").textContent = r.shots; var b = best("penalty", r.goals); if (b > (+$("s3").textContent || 0)) { $("s3").textContent = b; $("vbest").textContent = "🏅 الأفضل: " + b + " هدف"; } toast(r.scored ? "⚽ هدف! (" + r.goals + "/" + r.shots + ")" : (r.saved ? "🧤 أنقذها الحارس!" : "❌ خارج المرمى")); if (r.shots >= 5) { cur.end && cur.end(); toast("انتهت الركلات: " + r.goals + " من 5 — اضغط إعادة اللعب"); } });
+        } else if (d.id === "whack") {
+          S.innerHTML = '<div class="stat"><span>النقاط</span><b id="s1">0</b></div><div class="stat"><span>الوقت</span><b id="s2">45</b></div><div class="stat"><span>الأفضل</span><b id="s3">' + (best("whack", null) || 0) + '</b></div>';
+          $("vbest").textContent = "🏅 الأفضل: " + (best("whack", null) || 0) + " نقطة";
+          cur = GAMES3D.whack3d($("host"), function (r) { if (r.end) { var b = best("whack", r.score); $("s3").textContent = b; $("vbest").textContent = "🏅 الأفضل: " + b + " نقطة"; toast("انتهى الوقت! نقاطك: " + r.score); return; } $("s1").textContent = r.score; $("s2").textContent = Math.ceil(r.left); });
+          var wt = setInterval(function () { if (!cur || !cur.alive) { clearInterval(wt); return; } var st = cur.state(); $("s1").textContent = st.score; $("s2").textContent = st.left; $("s3").textContent = best("whack", null); $("vbest").textContent = "🏅 الأفضل: " + best("whack", null) + " نقطة"; if (!st.running) clearInterval(wt); }, 250);
+        } else if (d.id === "star") {
+          S.innerHTML = '<div class="stat"><span>النقاط</span><b id="s1">0</b></div><div class="stat"><span>الأرواح</span><b id="s2">❤❤❤</b></div><div class="stat"><span>الوقت</span><b id="s3">30</b></div>';
+          $("vbest").textContent = "🏅 الأفضل: " + (best("star", null) || 0) + " نجمة";
+          cur = GAMES3D.star3d($("host"), function (r) { if (r.end) { var b = best("star", r.score); $("vbest").textContent = "🏅 الأفضل: " + b + " نجمة"; toast((r.lost ? "انتهت الأرواح! " : "انتهى الوقت! ") + "نقاطك: " + r.score); return; } $("s1").textContent = r.score; $("s2").textContent = "❤".repeat(Math.max(0, r.lives)) || "—"; });
+          var stt = setInterval(function () { if (!cur || !cur.alive) { clearInterval(stt); return; } var st = cur.state(); $("s1").textContent = st.score; $("s2").textContent = "❤".repeat(Math.max(0, st.lives)) || "💔"; $("s3").textContent = st.time; $("vbest").textContent = "🏅 الأفضل: " + best("star", null) + " نجمة"; if (!st.running) clearInterval(stt); }, 250);
+        } else if (d.id === "bounce") {
+          S.innerHTML = '<div class="stat"><span>النقاط</span><b id="s1">0</b></div><div class="stat"><span>الأرواح</span><b id="s2">❤❤❤</b></div><div class="stat"><span>الأفضل</span><b id="s3">' + (best("bounce", null) || 0) + '</b></div>';
+          $("vbest").textContent = "🏅 الأفضل: " + (best("bounce", null) || 0) + " صدّة";
+          cur = GAMES3D.bounce3d($("host"), function (r) { if (r.end) { var b = best("bounce", r.score); $("s3").textContent = b; $("vbest").textContent = "🏅 الأفضل: " + b + " صدّة"; toast("انتهت الأرواح! نقاطك: " + r.score); return; } $("s1").textContent = r.score; });
+          var bti = setInterval(function () { if (!cur || !cur.alive) { clearInterval(bti); return; } var st = cur.state(); $("s1").textContent = st.score; $("s2").textContent = "❤".repeat(Math.max(0, st.lives)) || "💔"; $("s3").textContent = best("bounce", null); if (!st.running) clearInterval(bti); }, 250);
         }
         $("restart").textContent = "↻ إعادة اللعب"; $("restart").onclick = function () { start(curDef) };
       }
