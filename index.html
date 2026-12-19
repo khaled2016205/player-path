@@ -338,6 +338,7 @@ button.pill:hover{border-color:var(--ac)}button.pill:active{transform:scale(.94)
         <button class="hcard" data-game="movies" type="button"><span class="ico">🎬</span><b>بدون كلام</b><small>مثّل الفيلم دون كلام</small></button>
         <button class="hcard" data-game="players" type="button"><span class="ico">🤩</span><b>مثل اللاعب</b><small>مثّل أسطورة كروية</small></button>
         <button class="hcard" data-game="hzgames" type="button"><span class="ico">🎮</span><b>ألعاب جماعية كروية</b><small>تيكي-تاكا · تنابل · بينغو</small></button>
+        <button class="hcard" data-game="arcade3d" type="button"><span class="ico">🕹️</span><b>أركيد 3D</b><small>الذاكرة · سرعة البديهة · العجلة · فرصة الهدف</small></button>
       </div>
     </div>
 
@@ -867,6 +868,7 @@ function openGame(k){
   else if(k==="hzgames"){location.href="heatzone-games.html";return}
   else if(k==="shooter3d"){location.href="shooter3d.html";return}
   else if(k==="brick3d"){location.href="brick3d.html";return}
+  else if(k==="arcade3d"){location.href="games3d.html";return}
   else{show("pgGame");
     if(k==="memory")startMemory();
     else if(k==="react")startReact();
@@ -937,5 +939,8 @@ if(ME){enterApp()}
   <script src="arena-games3.js"></script>
   <script src="arena-games4.js"></script>
   <script src="home-merge.js"></script>
+  <!-- خلفية ثلاثية الأبعاد حيّة لكل الموقع -->
+  <script src="three.min.js" defer></script>
+  <script src="bg3d.js" defer></script>
 </body>
 </html>

@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#070b14">
+  <title>أركيد 3D · Player Path</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon"
+    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
+  <link rel="stylesheet" href="home-merge.css">
+  <style>
+    :root {
+      --bg: #070b14;
+      --sf: #0f1b26;
+      --ln: rgba(18, 214, 160, .22);
+      --ink: #e8f5f1;
+      --mu: #7ea39a;
+      --ac: #00e5a0;
+      --am: #ffc94d;
+      --rd: #ff5d73;
+      --onac: #03110d
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    html,
+    body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'IBM Plex Sans Arabic', system-ui, 'Segoe UI', Tahoma, sans-serif;
+      -webkit-tap-highlight-color: transparent
+    }
+
+    #bg3d {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+      display: block
+    }
+
+    main {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 14px 14px 40px;
+      position: relative
+    }
+
+    .head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      justify-content: space-between;
+      margin-bottom: 10px
+    }
+
+    .head h1 {
+      font-size: 20px;
+      font-weight: 800;
+      background: linear-gradient(180deg, #fff, #9ff5e0 60%, #00e5a0);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent
+    }
+
+    .pill {
+      background: rgba(7, 11, 20, .62);
+      border: 1px solid var(--ln);
+      border-radius: 999px;
+      padding: 8px 14px;
+      color: var(--ink);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      backdrop-filter: blur(6px)
+    }
+
+    .sec {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 14px 0 8px;
+      color: var(--ink);
+      font-weight: 800
+    }
+
+    .sec .ln {
+      flex: 1;
+      height: 1px;
+      background: var(--ln)
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 10px
+    }
+
+    .card {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      padding: 14px;
+      border-radius: 18px;
+      border: 1px solid var(--ln);
+      background: linear-gradient(160deg, rgba(18, 214, 160, .10), rgba(12, 22, 32, .86));
+      color: var(--ink);
+      text-align: start;
+      cursor: pointer;
+      transition: transform .15s, border-color .2s, box-shadow .2s
+    }
+
+    .card:hover {
+      border-color: rgba(0, 229, 160, .55);
+      transform: translateY(-3px);
+      box-shadow: 0 14px 28px rgba(0, 0, 0, .4)
+    }
+
+    .card .ico {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      background: rgba(0, 229, 160, .14);
+      border: 1px solid var(--ln)
+    }
+
+    .card b {
+      font-size: 15px
+    }
+
+    .card small {
+      font-size: 12px;
+      color: var(--mu);
+      line-height: 1.5
+    }
+
+    .view {
+      display: none;
+      margin-top: 6px
+    }
+
+    .view.on {
+      display: block
+    }
+
+    .vhead {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      justify-content: space-between;
+      margin-bottom: 8px
+    }
+
+    .vhead h2 {
+      font-size: 18px;
+      font-weight: 800
+    }
+
+    .stats {
+      display: flex;
+      gap: 8px;
+      margin: 8px 0
+    }
+
+    .stat {
+      flex: 1;
+      text-align: center;
+      padding: 9px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, .04);
+      border: 1px solid var(--ln)
+    }
+
+    .stat span {
+      display: block;
+      font-size: 11px;
+      color: var(--mu);
+      font-weight: 700
+    }
+
+    .stat b {
+      font-size: 18px;
+      font-variant-numeric: tabular-nums
+    }
+
+    #host {
+      width: 100%;
+      height: min(56vh, 440px);
+      border-radius: 18px;
+      border: 1px solid var(--ln);
+      background: radial-gradient(ellipse at 50% 30%, rgba(0, 229, 160, .10), rgba(7, 11, 20, .6) 70%);
+      overflow: hidden;
+      position: relative;
+      touch-action: none
+    }
+
+    #host canvas {
+      cursor: grab
+    }
+
+    .hint {
+      font-size: 12.5px;
+      color: var(--mu);
+      line-height: 1.7;
+      margin: 8px 0
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 14px;
+      padding: 11px 18px;
+      font: inherit;
+      font-weight: 800;
+      font-size: 15px;
+      color: #03110d;
+      background: linear-gradient(180deg, #5df0c8, #12d6a0 55%, #0aa87c);
+      cursor: pointer
+    }
+
+    .btn.o {
+      background: transparent;
+      color: var(--ink);
+      border: 1px solid var(--ln)
+    }
+
+    .msg {
+      min-height: 22px;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--am);
+      margin-top: 6px
+    }
+  </style>
+</head>
+
+<body>
+  <canvas id="bg3d"></canvas>
+  <main>
+    <div class="head">
+      <h1>🎮 أركيد 3D</h1>
+      <a class="pill" href="index.html">← الرئيسية</a>
+    </div>
+    <p class="hint">نسخ ثلاثية الأبعاد حقيقية لألعاب الأركيد — حرّك الفأرة، انقر، والعب.</p>
+    <div id="menu">
+      <div class="sec"><span class="ln"></span><b>🎉 ألعاب جماعية</b></div>
+      <div class="grid" id="grid"></div>
+    </div>
+    <div class="view" id="view">
+      <div class="vhead"><button class="pill" id="back" type="button">← الأركيد</button>
+        <h2 id="vtitle"></h2><span id="vbest" class="pill"></span>
+      </div>
+      <div id="host"></div>
+      <div class="stats" id="vstats"></div>
+      <p class="hint" id="vhint"></p>
+      <div class="msg" id="vmsg"></div>
+      <div class="row"><button class="btn" id="restart" type="button">↻ إعادة اللعب</button></div>
+    </div>
+  </main>
+  <script src="three.min.js"></script>
+  <script src="bg3d.js"></script>
+  <script src="games3d.js"></script>
+  <script>
+    (function () {
+      var $ = function (i) { return document.getElementById(i) };
+      var G = [];
+      function toast(m) { var e = $("vmsg"); if (e) { e.textContent = m; clearTimeout(e._t); e._t = setTimeout(function () { e.textContent = "" }, 2400) } }
+      var DEFS = [
+        { id: "memory", ico: "🃏", t: "الذاكرة 3D", d: "اقلب بطاقتين ثلاثيتي الأبعاد وطابق الأزواج بأقل محاولات", hint: "انقر البطاقات الثلاثية — تتطابق فتنقلب. الهدف: كل الأزواج الثمانية." },
+        { id: "react", ico: "⚡", t: "سرعة البديهة 3D", d: "اضغط القرص فور تحوّل حلقته للأخضر — قِس رد فعلك بالملي ثانية", hint: "اضغط القرص. انتظر تحوّل الحلقة إلى الأخضر ثم اضغط فورًا. الضغط المبكر يعيد الإعداد." },
+        { id: "wheel", ico: "🎡", t: "عجلة التحديات 3D", d: "عجلة دوّارة ثلاثية الأبعاد — المؤشر يختار تحدّيك", hint: "اضغط «أدر العجلة» وشاهدها تدور ثلاثية الأبعاد حتى يستقر المؤشر الكهرماني." },
+        { id: "goal", ico: "⚽", t: "فرصة الهدف 3D", d: "سدد الكرة نحو المرمى وتجاوز الحارس — انقر على الزاوية الصحيحة", hint: "انقر في أي مكان داخل الملعب لتسدد الكرة نحو تلك النقطة. تجاوز الحارس تسجّل هدفًا!" }
+      ];
+      $("grid").innerHTML = DEFS.map(function (g) { return '<button class="card" data-g="' + g.id + '" type="button"><span class="ico">' + g.ico + '</span><b>' + g.t + '</b><small>' + g.d + '</small></button>' }).join("");
+      var cur = null, curDef = null, stats = {};
+      function best(k, v) { try { var b = +localStorage.getItem("pp3d_" + k) || 0; if (v != null) { var better = (k === "react") ? (b === 0 || v < b) : (v > b); if (better) { localStorage.setItem("pp3d_" + k, v); b = v } } return b } catch (e) { return v || 0 } }
+      function statRow() { return $("vstats") }
+      function show(id) {
+        var d = DEFS.filter(function (x) { return x.id === id })[0]; if (!d) return;
+        curDef = d;
+        $("menu").style.display = "none"; $("view").classList.add("on");
+        try { window.scrollTo(0, 0) } catch (e) { }
+        $("vtitle").textContent = d.ico + " " + d.t; $("vhint").textContent = d.hint; $("vmsg").textContent = "";
+        start(d);
+      }
+      function hide() { if (cur) { cur.disp && cur.disp(); cur.dispose(); cur = null } $("view").classList.remove("on"); $("menu").style.display = ""; window.history.replaceState(null, "", location.pathname + location.hash.split("?")[0]); }
+      function start(d) {
+        if (cur) { cur.disp && cur.disp(); cur.dispose(); cur = null }
+        window.BG3D && window.BG3D.theme && window.BG3D.theme("party");
+        var S = statRow();
+        if (d.id === "memory") {
+          S.innerHTML = '<div class="stat"><span>المحاولات</span><b id="s1">0</b></div><div class="stat"><span>الأزواج</span><b id="s2">0/8</b></div><div class="stat"><span>الأفضل</span><b id="s3">—</b></div>';
+          $("vbest").textContent = "🏅 الأفضل: " + best("memory", null) + " محاولة";
+          cur = GAMES3D.memory3d($("host"), function (r) { $("s1").textContent = r.moves; $("s2").textContent = r.pairs + "/8"; if (r.won) { var b = best("memory", r.moves); $("vbest").textContent = "🏅 الأفضل: " + b + " محاولة"; toast("أحسنت! أكملتها في " + r.moves + " محاولة") } });
+          $("s3").textContent = best("memory", null) || "—";
+        } else if (d.id === "react") {
+          S.innerHTML = '<div class="stat"><span>آخر نتيجة</span><b id="s1">—</b></div><div class="stat"><span>الأفضل</span><b id="s2">' + (best("react", null) || "—") + '</b></div><div class="stat"><span>المحاولات</span><b id="s3">0</b></div>';
+          $("vbest").textContent = "🏅 الأفضل: " + (best("react", null) ? best("react", null) + " ms" : "—");
+          cur = GAMES3D.react3d($("host"), function (r) {
+            if (r.early) { toast("أبكرت! انتظر الأخضر"); return }
+            if (r.go) { toast("اضغط الآن!"); return }
+            $("s1").textContent = r.ms + " ms"; $("s3").textContent = r.n; $("s2").textContent = r.best + " ms";
+            var b = best("react", r.ms); $("vbest").textContent = "🏅 الأفضل: " + b + " ms";
+            toast(r.ms === b ? "رقم جديد: " + r.ms + " ms" : "رد الفعل: " + r.ms + " ms");
+          });
+        } else if (d.id === "wheel") {
+          var items = ["قل حرفًا يبدأ بـ م", "اذكر 5 أندية في 10 ثوان", "مثّل هدفًا دراميًا", "غنِّ مقطع نشيد", "اذكر 3 لاعبين بالحرف نفسه", "قف على قدم واحدة 15 ثانية", "صف يومك في 5 كلمات", "قل نكتة الآن"];
+          S.innerHTML = '<div class="stat"><span>التحديات</span><b>' + items.length + '</b></div><div class="stat"><span>آخر دور</span><b id="s1">—</b></div>';
+          $("vbest").textContent = "🎯 عجلة 3D";
+          cur = GAMES3D.wheel3d($("host"), items, function (i, txt) { $("s1").textContent = i + 1; toast("تحديك: " + txt) });
+          $("restart").textContent = "🎡 أدر العجلة"; $("restart").onclick = function () { cur && cur.spin && cur.spin() };
+          return;
+        } else if (d.id === "goal") {
+          S.innerHTML = '<div class="stat"><span>الأهداف</span><b id="s1">0</b></div><div class="stat"><span>التسديدات</span><b id="s2">0</b></div><div class="stat"><span>الأفضل</span><b id="s3">' + (best("goal", null) || 0) + '</b></div>';
+          $("vbest").textContent = "🏅 الأفضل: " + (best("goal", null) || 0) + " هدف";
+          cur = GAMES3D.goal3d($("host"), function (r) { $("s1").textContent = r.goals; $("s2").textContent = r.shots; var b = best("goal", r.goals); $("s3").textContent = b; $("vbest").textContent = "🏅 الأفضل: " + b + " هدف" });
+        }
+        $("restart").textContent = "↻ إعادة اللعب"; $("restart").onclick = function () { start(curDef) };
+      }
+      $("grid").onclick = function (e) { var c = e.target.closest && e.target.closest(".card"); if (c) show(c.getAttribute("data-g")) };
+      $("back").onclick = hide;
+      // فتح مباشر عبر ?g=memory
+      var m = /[?&]g=([a-z]+)/.exec(location.search); if (m && DEFS.some(function (x) { return x.id === m[1] })) show(m[1]);
+      window.__arcade = { show: show, hide: hide, state: function () { return cur && cur.state ? cur.state() : null } };
+    })();
+  </script>
+</body>
+
+</html>
