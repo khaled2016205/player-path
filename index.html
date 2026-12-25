@@ -111,8 +111,11 @@ button.pill:hover{border-color:var(--ac)}button.pill:active{transform:scale(.94)
 /* ===== شاشات الألعاب الداخلية ===== */
 .gscr{display:none;animation:in .3s ease}
 .gscr.on{display:block}
-.ghead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.ghead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;flex-wrap:wrap}
 .ghead h2{margin:0;font-size:21px;letter-spacing:-.3px}
+.ghead>div{display:flex;gap:8px;flex-wrap:wrap}
+.ghead a.pill{text-decoration:none;white-space:nowrap;background:#FFC928;color:#20183A;border-color:#FFC928}
+@media (max-width:430px){.ghead h2{font-size:18px}.ghead .pill{padding:7px 10px;font-size:13px}}
 .desc{font-size:13.5px;color:var(--mu);margin:6px 0 12px}
 /* لعبة مسار اللاعب */
 .tl{list-style:none;margin:14px 0 8px;padding:0}
@@ -311,7 +314,7 @@ button.pill:hover{border-color:var(--ac)}button.pill:active{transform:scale(.94)
 
     <div class="hcat" data-cat="football">
       <div class="sec"><b>🎉 العبها — لعبة جماعية مستقلة</b><span class="ln"></span><span class="tag">أونلاين</span></div>
-      <a class="harena" href="laabha.html" target="_blank" rel="noopener noreferrer" style="text-decoration:none">
+      <a class="harena" href="https://bass-kelkoo-saskatchewan-bobby.trycloudflare.com" target="_blank" rel="noopener noreferrer" style="text-decoration:none">
         <span class="ico">🎊</span>
         <span class="t"><b>العبها · LAABHA</b><small>كوّن فريقين، أنشئ غرفة ونافس أصدقاءك في مسابقة أسئلة مباشرة</small></span>
         <span class="go">↗</span>
@@ -362,7 +365,7 @@ button.pill:hover{border-color:var(--ac)}button.pill:active{transform:scale(.94)
 
   <!-- مسار اللاعب -->
   <section class="gscr" id="game">
-    <div class="ghead"><button class="pill gback" type="button">← الألعاب</button><h2 id="ti">مسار اللاعب ⚽</h2><div style="display:flex;gap:8px"><button class="pill" id="lg" type="button">English</button><span class="pill" id="st">🔥 0</span></div></div>
+    <div class="ghead"><button class="pill gback" type="button">← الألعاب</button><h2 id="ti">مسار اللاعب ⚽</h2><div style="display:flex;gap:8px"><a class="pill" href="https://bass-kelkoo-saskatchewan-bobby.trycloudflare.com" target="_blank" rel="noopener noreferrer" style="text-decoration:none">🎉 العبها</a><button class="pill" id="lg" type="button">English</button><span class="pill" id="st">🔥 0</span></div></div>
     <p class="desc" id="in">خمّن اللاعب من الأندية التي مرّ بها. كل تخمين خاطئ يكشف ناديًا جديدًا.</p>
     <div class="sub" id="mode" style="font-size:13px;color:var(--ac);font-weight:700"></div>
     <ol class="tl" id="tl"></ol>
