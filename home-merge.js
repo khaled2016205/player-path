@@ -17,7 +17,7 @@
   }
   function A() { return window.ARENA; }
   // موقع «العبها» (LAABHA) — لعبة المسابقات الجماعية أونلاين (الرابط يُحدَّث تلقائياً من _keep_alive.cjs)
-  var LAABHA_URL = "https://image-endorsed-guaranteed-meetings.trycloudflare.com";
+  var LAABHA_URL = "https://activated-theories-hans-caution.trycloudflare.com";
 
   /* ترتيب جديد للرئيسية: الأقسام من الأكثر شعبية إلى الأقل — أولًا ألعاب 3D
      (لأنها الأبرز الآن) ثم كرة القدم ثم التشكيلات ثم الجماعية ثم الساحة ثم مافيا */
