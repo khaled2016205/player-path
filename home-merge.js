@@ -16,6 +16,8 @@
     });
   }
   function A() { return window.ARENA; }
+  // موقع «العبها» (LAABHA) — لعبة المسابقات الجماعية أونلاين (الرابط يُحدَّث تلقائياً من _keep_alive.cjs)
+  var LAABHA_URL = "https://paid-jewel-elect-ethernet.trycloudflare.com";
 
   /* ترتيب جديد للرئيسية: الأقسام من الأكثر شعبية إلى الأقل — أولًا ألعاب 3D
      (لأنها الأبرز الآن) ثم كرة القدم ثم التشكيلات ثم الجماعية ثم الساحة ثم مافيا */
@@ -283,9 +285,13 @@
     A_.lastScreen = "arena";
     box.innerHTML =
       '<div class="hg-back"><button class="pill" data-hg-home data-nav="hub" type="button">← الرئيسية</button>' +
+      '<a class="pill hg-laabha" href="' + LAABHA_URL + '" target="_blank" rel="noopener noreferrer">🎉 العبها</a>' +
       '<span class="hg-crumb">🏟️ ساحة التنافس</span></div>' +
       '<div class="sec" style="margin:6px 0 12px"><span class="hg-days">🗓️ ' + fmtDay() + '</span><span class="ln"></span></div>' +
       chipRow() + stripHTML() +
+      '<div class="ar-stat-row" style="margin-top:10px">' +
+      '<a class="dpill hg-laabha" href="' + LAABHA_URL + '" target="_blank" rel="noopener noreferrer" style="text-decoration:none">🎉 العبها — مسابقة فرق أونلاين</a>' +
+      '</div>' +
       '<div class="sec"><button class="pill hg-mini" data-open-profile type="button">👤 ملفي</button><span class="ln"></span><b>📊 لوحة الشرف</b></div>' +
       '<div id="hgLeader">' + leaderboardHTML() + "</div>";
     renderGrids();
